@@ -8,9 +8,12 @@ window.addEventListener("load", function startNotebook() {
   const privateWindow = PrivateBrowsingUtils.isWindowPrivate(window);
   const themePref = "skeu.appearance.material";
   const openPref = "skeu.notebook.open";
+  const note = element("note");
+  const list = element("list");
   let book;
   let key;
   let generation = 0;
+  let selectedURI;
   let view = "page";
   let pinned = null;
 
@@ -24,54 +27,69 @@ window.addEventListener("load", function startNotebook() {
     element("status").textContent = message;
   }
 
+  function showView(name, url = null) {
+    view = name;
+    pinned = url;
+    element("page").setAttribute("aria-pressed", String(view === "page"));
+    element("index").setAttribute("aria-pressed", String(view === "index"));
+    const catalog = view === "index" && !pinned;
+    element("sheet").hidden = catalog;
+    element("catalog").hidden = !catalog;
+    element("visit").hidden = !pinned;
+    render();
+    // An index entry disappears when opened. Start reading at the note's heading.
+    element(pinned ? "source" : view).focus();
+  }
+
+  async function renderIndex(request) {
+    if (!list.contains(document.activeElement)) {
+      list.replaceChildren();
+      element("empty").hidden = true;
+    }
+    const notes = await book.list();
+    if (request !== generation) return;
+    const entries = document.createDocumentFragment();
+    const focused = list.contains(document.activeElement) ? document.activeElement : null;
+    let nextFocus = element("index");
+    for (const item of notes) {
+      const li = document.createElementNS("http://www.w3.org/1999/xhtml", "li");
+      const button = document.createElementNS(li.namespaceURI, "button");
+      const address = document.createElementNS(li.namespaceURI, "small");
+      button.type = "button";
+      button.textContent = item.excerpt;
+      address.textContent = item.url;
+      button.append(address);
+      button.dataset.url = item.url;
+      button.addEventListener("click", () => showView("index", item.url));
+      if (focused?.dataset.url === item.url) nextFocus = button;
+      li.append(button);
+      entries.append(li);
+    }
+    list.replaceChildren(entries);
+    element("empty").hidden = notes.length > 0;
+    if (focused) nextFocus.focus();
+  }
+
   async function render() {
     const request = ++generation;
     key = null;
     element("retry").hidden = true;
     if (panel.hidden) return;
-    const catalog = view === "index";
-    element("page").setAttribute("aria-pressed", String(!catalog && !pinned));
-    element("index").setAttribute("aria-pressed", String(catalog || !!pinned));
-    element("sheet").hidden = catalog;
-    element("catalog").hidden = !catalog;
-    const note = element("note");
     note.value = "";
     note.disabled = true;
     status("");
     if (privateWindow) {
       element("source").textContent = "Ventana privada";
       element("address").textContent = "Abre una ventana normal para usar tus notas locales.";
-      element("index").disabled = true;
       return;
     }
     try {
       book ??= ChromeUtils.importESModule("resource:///modules/SkeuNotebook.sys.mjs");
-      if (catalog) {
-        element("list").replaceChildren();
-        element("empty").hidden = true;
-        const notes = await book.list();
-        if (request !== generation) return;
-        for (const item of notes) {
-          const li = document.createElementNS("http://www.w3.org/1999/xhtml", "li");
-          const button = document.createElementNS(li.namespaceURI, "button");
-          const address = document.createElementNS(li.namespaceURI, "small");
-          button.type = "button";
-          button.textContent = item.excerpt;
-          address.textContent = item.url;
-          button.append(address);
-          button.addEventListener("click", () => {
-            pinned = item.url;
-            view = "page";
-            render();
-          });
-          li.append(button);
-          element("list").append(li);
-        }
-        element("empty").hidden = notes.length > 0;
+      if (view === "index" && !pinned) {
+        await renderIndex(request);
         return;
       }
-      const url = pinned ?? book.pageKey(gBrowser.currentURI.spec);
-      element("visit").hidden = !pinned;
+      const url = pinned ?? book.pageKey(selectedURI);
       element("source").textContent = url ? new URL(url).hostname : "Esta pestaña";
       element("address").textContent = url ?? "Abre una página web para escribir una nota.";
       if (!url) return;
@@ -87,26 +105,32 @@ window.addEventListener("load", function startNotebook() {
     }
   }
 
-  function show(open, remember = true) {
+  function setOpen(open) {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
-    if (remember && !privateWindow) Services.prefs.setBoolPref(openPref, open);
     render();
-    if (!open) toggle.focus();
   }
-  function followPage() {
-    if (!panel.hidden && view === "page" && !pinned) render();
+
+  function showPanel(open) {
+    setOpen(open);
+    if (!privateWindow) Services.prefs.setBoolPref(openPref, open);
+    if (open) {
+      element(view).focus();
+    } else {
+      // Firefox removes the toolbar button's temporary tabindex when it loses focus.
+      if (!toggle.hasAttribute("tabindex")) {
+        toggle.setAttribute("tabindex", "-1");
+        toggle.addEventListener("blur", () => toggle.removeAttribute("tabindex"), { once: true });
+      }
+      toggle.focus();
+    }
   }
-  const progress = { onLocationChange(browser) {
-    if (browser === gBrowser.selectedBrowser) followPage();
-  }};
-  const note = element("note");
+
   const onChanged = (_subject, _topic, url) => {
     if (url !== key) return;
-    const oldKey = key;
     const request = generation;
     book.read(url).then(body => {
-      if (request === generation && oldKey === key && note.value !== body) note.value = body;
+      if (request === generation && note.value !== body) note.value = body;
     }).catch(console.error);
     status("Guardando…");
   };
@@ -115,7 +139,7 @@ window.addEventListener("load", function startNotebook() {
       element("retry").hidden = true;
       status(note.value ? "Guardada en este dispositivo" : "Nota eliminada");
     }
-    if (!privateWindow && !panel.hidden && view === "index") render();
+    if (!panel.hidden && view === "index" && !pinned) render();
   };
   const onError = (_subject, _topic, url) => {
     if (key === url) {
@@ -129,20 +153,39 @@ window.addEventListener("load", function startNotebook() {
   element("visit").addEventListener("click", () => {
     if (!key) return;
     const url = key;
-    pinned = null;
+    showView("page");
     openTrustedLinkIn(url, "tab", { triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}) });
-    followPage();
   });
-  for (const tab of ["index", "page"]) {
-    element(tab).addEventListener("click", () => { view = tab; pinned = null; render(); });
+  for (const name of ["page", "index"]) {
+    element(name).addEventListener("click", () => showView(name));
   }
-  toggle.addEventListener("command", () => show(panel.hidden));
-  element("close").addEventListener("click", () => show(false));
+  function plainKey(event, key) {
+    return event.key === key && !event.defaultPrevented && !event.isComposing &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+  }
+  toggle.addEventListener("command", () => showPanel(panel.hidden));
+  toggle.addEventListener("keydown", event => {
+    // On macOS this XUL button sends a command for Space but not Return.
+    if (!plainKey(event, "Enter")) return;
+    event.preventDefault();
+    showPanel(panel.hidden);
+  });
+  element("close").addEventListener("click", () => showPanel(false));
+  panel.addEventListener("keydown", event => {
+    if (!plainKey(event, "Escape")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showPanel(false);
+  });
   element("theme").addEventListener("change", () => Services.prefs.setStringPref(themePref, element("theme").value));
   Services.prefs.addObserver(themePref, applyTheme);
   applyTheme();
-  gBrowser.tabContainer.addEventListener("TabSelect", followPage);
-  gBrowser.addTabsProgressListener(progress);
+  element("index").disabled = privateWindow;
+  const stopTracking = !privateWindow && trackSelectedPage(gBrowser, uri => {
+    if (uri === selectedURI) return;
+    selectedURI = uri;
+    if (!panel.hidden && view === "page") render();
+  });
   const observers = [
     ["skeu-notebook-changed", onChanged],
     ["skeu-notebook-saved", onSaved],
@@ -150,11 +193,28 @@ window.addEventListener("load", function startNotebook() {
   ];
   if (!privateWindow) for (const [topic, listener] of observers) Services.obs.addObserver(listener, topic);
   window.addEventListener("unload", () => {
+    ++generation;
     Services.prefs.removeObserver(themePref, applyTheme);
     if (!privateWindow) for (const [topic, listener] of observers) Services.obs.removeObserver(listener, topic);
-    gBrowser.tabContainer.removeEventListener("TabSelect", followPage);
-    gBrowser.removeTabsProgressListener(progress);
+    if (stopTracking) stopTracking();
     book?.flush().catch(console.error);
   }, { once: true });
-  show(!privateWindow && Services.prefs.getBoolPref(openPref, true), false);
+  // Restoring a window's preference must leave its initial focus with Firefox.
+  setOpen(!privateWindow && Services.prefs.getBoolPref(openPref, true));
+
+  function trackSelectedPage(tabs, onLocation) {
+    const selected = () => onLocation(tabs.currentURI.spec);
+    const progress = {
+      onLocationChange(browser, webProgress) {
+        if (browser === tabs.selectedBrowser && webProgress.isTopLevel) selected();
+      },
+    };
+    tabs.tabContainer.addEventListener("TabSelect", selected);
+    tabs.addTabsProgressListener(progress);
+    selected();
+    return () => {
+      tabs.tabContainer.removeEventListener("TabSelect", selected);
+      tabs.removeTabsProgressListener(progress);
+    };
+  }
 }, { once: true });

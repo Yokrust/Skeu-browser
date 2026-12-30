@@ -24,6 +24,11 @@ def read_omni(path):
     return zipfile.ZipFile(io.BytesIO(data))
 
 
+def write_resource(archive, name, data):
+    # ZipInfo's fixed epoch keeps checkout and build times out of the archive.
+    archive.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=2)
+
+
 def prepare(bundle, output):
     resources = bundle / "Contents/Resources"
     app = configparser.ConfigParser(interpolation=None, strict=False)
@@ -37,7 +42,7 @@ def prepare(bundle, output):
         app.remove_section(section)
     folder = "chrome/browser/content/browser/"
     with read_omni(resources / "browser/omni.ja") as original, zipfile.ZipFile(
-        output / "omni.ja.tmp", "w", zipfile.ZIP_DEFLATED, compresslevel=2
+        output / "omni.ja.tmp", "w"
     ) as patched:
         for name in original.namelist():
             data = original.read(name)
@@ -45,10 +50,10 @@ def prepare(bundle, output):
                 data = toolbar(notebook_panel(window_head(data.decode()))).encode()
             elif name.endswith("/branding/brand.ftl"):
                 data = (ASSETS / "brand.ftl").read_bytes()
-            patched.writestr(name, data)
+            write_resource(patched, name, data)
         for name in ["materials.css", "window.js"]:
-            patched.write(ASSETS / name, folder + "skeu/" + name)
-        patched.write(ASSETS / "SkeuNotebook.sys.mjs", "modules/SkeuNotebook.sys.mjs")
+            write_resource(patched, folder + "skeu/" + name, (ASSETS / name).read_bytes())
+        write_resource(patched, "modules/SkeuNotebook.sys.mjs", (ASSETS / "SkeuNotebook.sys.mjs").read_bytes())
     os.replace(output / "omni.ja.tmp", output / "omni.ja")
     with (output / "application.ini").open("w") as stream:
         app.write(stream, space_around_delimiters=False)
