@@ -1,0 +1,8 @@
+{
+  "version": "153.9.0esr",
+  "repository": "https://github.com/mozilla-firefox/firefox.git",
+  "tag": "FIREFOX_153_9_0esr_RELEASE",
+  "commit": "ddb95fa1bb32e33d7ed8c6b615d83b0fb18eadd1",
+  "mac_locale": "es-MX",
+  "mac_dmg_sha256": "e3d8e0204f4b75633bbc2fbc7dcb7647bd381610bf5980befd7659ae92010fa2"
+}

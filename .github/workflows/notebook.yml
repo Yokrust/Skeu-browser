@@ -1,0 +1,12 @@
+name: Cuaderno en Firefox ESR
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  notebook:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar pestañas, materiales y persistencia en Firefox ESR
+        run: python3 tools/mac.py --test

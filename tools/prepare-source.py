@@ -1,0 +1,45 @@
+"""Apply the native frontend to a dedicated checkout of the pinned Mozilla tag."""
+import argparse
+import shutil
+import subprocess
+from pathlib import Path
+
+from overlay import ASSETS, PIN, ROOT, before, notebook_panel, toolbar, window_head
+
+
+def prepare(source):
+    revision = subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
+    if revision != PIN["commit"]:
+        raise ValueError("El checkout debe estar en " + PIN["tag"])
+    base = source / "browser/base"
+    content = base / "content"
+    modules = source / "browser/modules"
+    hooks = {content / "browser.xhtml": window_head, content / "browser-box.inc.xhtml": notebook_panel,
+             content / "navigator-toolbox.inc.xhtml": toolbar,
+             base / "jar.mn": lambda text: before(text, "        content/browser/aboutDialog-appUpdater.js",
+                 "        content/browser/skeu/materials.css (content/skeu/materials.css)\n"
+                 "        content/browser/skeu/window.js (content/skeu/window.js)\n")}
+    changes = {path: fn(path.read_text()) for path, fn in hooks.items()}
+    for path, text in changes.items():
+        path.write_text(text)
+    (content / "skeu").mkdir(exist_ok=True)
+    for name in ["materials.css", "window.js"]:
+        shutil.copyfile(ASSETS / name, content / "skeu" / name)
+    shutil.copyfile(ASSETS / "SkeuNotebook.sys.mjs", modules / "SkeuNotebook.sys.mjs")
+    build = modules / "moz.build"
+    entry = 'EXTRA_JS_MODULES += ["SkeuNotebook.sys.mjs"]'
+    if entry not in build.read_text():
+        with build.open("a") as stream:
+            stream.write("\n" + entry + "\n")
+    brand = source / "browser/branding/unofficial"
+    config = brand / "configure.sh"
+    config.write_text(config.read_text().replace("MOZ_APP_DISPLAYNAME=Nightly", "MOZ_APP_DISPLAYNAME='Skeu Browser'")
+                      .replace("MOZ_MACBUNDLE_ID=nightlyunofficial", "MOZ_MACBUNDLE_ID=skeubrowser"))
+    (brand / "locales/en-US/brand.ftl").write_text((ROOT / "skeu/brand.ftl").read_text())
+    shutil.copyfile(ROOT / "mozconfig", source / ".mozconfig")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("checkout", type=Path)
+    prepare(parser.parse_args().checkout.resolve())

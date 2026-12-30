@@ -1,0 +1,26 @@
+<html:aside id="skeu-panel" aria-labelledby="skeu-title" hidden="hidden">
+  <html:header>
+    <html:div class="skeu-spine" aria-hidden="true"></html:div>
+    <html:h1 id="skeu-title">Mi cuaderno</html:h1>
+    <html:button id="skeu-close" type="button" aria-label="Cerrar cuaderno" title="Cerrar cuaderno">×</html:button>
+  </html:header>
+  <html:nav aria-label="Vistas del cuaderno">
+    <html:button id="skeu-page" type="button" aria-pressed="true">Al margen</html:button>
+    <html:button id="skeu-index" type="button" aria-pressed="false">Índice</html:button>
+  </html:nav>
+  <html:section id="skeu-sheet" aria-labelledby="skeu-source">
+    <html:h2 id="skeu-source">Esta pestaña</html:h2>
+    <html:p id="skeu-address" dir="auto"></html:p>
+    <html:textarea id="skeu-note" aria-label="Nota de la página" placeholder="Escribe al margen…" disabled="disabled" dir="auto"></html:textarea>
+    <html:button type="button" id="skeu-visit" hidden="hidden">Abrir página</html:button>
+  </html:section>
+  <html:section id="skeu-catalog" aria-label="Notas guardadas" hidden="hidden">
+    <html:ul id="skeu-list"></html:ul>
+    <html:p id="skeu-empty">Tus páginas con notas aparecerán aquí.</html:p>
+  </html:section>
+  <html:p id="skeu-status" role="status"></html:p>
+  <html:button type="button" id="skeu-retry" hidden="hidden">Reintentar guardado</html:button>
+  <html:footer><html:label for="skeu-theme">Material</html:label>
+    <html:select id="skeu-theme"><html:option value="aero">Frutiger Aero</html:option><html:option value="metro">Frutiger Metro</html:option></html:select>
+  </html:footer>
+</html:aside>
