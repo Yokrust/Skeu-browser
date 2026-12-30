@@ -8,5 +8,23 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Preparar Firefox ESR y localizar la imagen verificada
+        shell: python3 {0}
+        run: |
+          import os
+          import sys
+          sys.path.insert(0, "tools")
+          import mac
+
+          app = mac.prepare()
+          with mac.verified_image() as image, open(os.environ["GITHUB_ENV"], "a") as env:
+              print(f"SKEU_TEST_DMG={image}", file=env)
+              print(f"SKEU_APP={app}", file=env)
+      - name: Probar la caché, la integridad de la imagen y la preparación de Core
+        run: python3 tests/test_core.py -v
       - name: Probar pestañas, materiales y persistencia en Firefox ESR
         run: python3 tools/mac.py --test
+      - name: Probar migración, recuperación y aislamiento de cuadernos
+        run: |
+          python3 tests/notebook.py "$SKEU_APP/Contents/MacOS/firefox" \
+            --app-ini "$SKEU_APP/Contents/Resources/browser/application.ini"

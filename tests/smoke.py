@@ -220,7 +220,8 @@ def test(binary, app_ini):
             open_index_note(b)
             assert b.js("return document.getElementById('skeu-address').textContent") == origin + "/a.html"
             b.js("window.skeuTestPrivate = window.OpenBrowserWindow({private:true})")
-            b.wait("window.skeuTestPrivate?.document.documentElement.dataset.skeuTheme === 'metro'")
+            # The window can exist before Firefox has attached its document root.
+            b.wait("window.skeuTestPrivate?.document?.documentElement?.dataset.skeuTheme === 'metro'")
             assert b.js("return window.skeuTestPrivate.document.getElementById('skeu-panel').hidden")
             b.js("window.skeuTestPrivate.document.getElementById('skeu-toggle').click()")
             b.wait("window.skeuTestPrivate.document.getElementById('skeu-source').textContent === 'Ventana privada'")
