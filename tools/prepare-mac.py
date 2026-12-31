@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import zipfile
 
-from overlay import ASSETS, PIN, WINDOW_RESOURCES, notebook_panel, toolbar, window_head
+from overlay import ASSETS, HOME_RESOURCES, MODULES, PIN, notebook_panel, toolbar, window_head, window_resources
 
 
 def read_omni(path):
@@ -41,19 +41,25 @@ def prepare(bundle, output):
     for section in ["AppUpdate", "Crash Reporter"]:
         app.remove_section(section)
     folder = "chrome/browser/content/browser/"
+    window_files = window_resources()
+    managed = {folder + "skeu/" + name for name in (*window_files, *HOME_RESOURCES)}
+    managed.update("modules/" + name for name in MODULES)
     with read_omni(resources / "browser/omni.ja") as original, zipfile.ZipFile(
         output / "omni.ja.tmp", "w"
     ) as patched:
         for name in original.namelist():
+            if name in managed:
+                continue
             data = original.read(name)
             if name == folder + "browser.xhtml":
                 data = toolbar(notebook_panel(window_head(data.decode()))).encode()
             elif name.endswith("/branding/brand.ftl"):
                 data = (ASSETS / "brand.ftl").read_bytes()
             write_resource(patched, name, data)
-        for name in WINDOW_RESOURCES:
+        for name in window_files:
             write_resource(patched, folder + "skeu/" + name, (ASSETS / name).read_bytes())
-        write_resource(patched, "modules/SkeuNotebook.sys.mjs", (ASSETS / "SkeuNotebook.sys.mjs").read_bytes())
+        for name in MODULES:
+            write_resource(patched, "modules/" + name, (ASSETS / name).read_bytes())
     os.replace(output / "omni.ja.tmp", output / "omni.ja")
     with (output / "application.ini").open("w") as stream:
         app.write(stream, space_around_delimiters=False)
