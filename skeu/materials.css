@@ -1,36 +1,63 @@
-/* Aero is also the fallback. Derived values follow the active palette. */
+/* Aero is the fallback. Sizes are CSS pixels in both open and compact views. */
 :root[data-skeu-theme] {
-  --sk-ink: #113d47;
-  --sk-muted: #42636b;
-  --sk-accent: #0c6669;
-  --sk-border: #40636e;
-  --sk-frame: linear-gradient(180deg, #e4f8ff, #abd9ee 50%, #80bcd8 51%, #c6e6ed);
-  --sk-tab: linear-gradient(#faffff, #d4f5fc 48%, #b0dfed 50%, #ebffff);
-  --sk-tab-edge: 1px solid var(--sk-border);
-  --sk-round: 12px;
-  --sk-tab-radius: var(--sk-round) var(--sk-round) 3px 3px;
-  --sk-nav-radius: var(--sk-round) var(--sk-round) 0 0;
-  --sk-bevel: inset 0 1px 1px white, 0 1px 3px #15495c48;
+  --sk-sidebar-width: 254px;
+  --sk-rail-width: 64px;
+  --sk-toolbar-height: 64px;
+  --sk-panel-width: 354px;
 
-  --sk-paper: #fffcf1;
-  --sk-rules: #94babe55;
-  --sk-leading: 28px;
-  --sk-ruling: repeating-linear-gradient(transparent 0 calc(var(--sk-leading) - 1px), var(--sk-rules) 0 var(--sk-leading));
-  --sk-margin: inset 3px 0 #e3aaa07a;
-  --sk-spine-border: #246d72;
-  --sk-spine-radius: 3px 5px 5px 3px;
-  --sk-spine-fill: linear-gradient(130deg, #c1f2eb, #65b7b3 60%, #9bd1b3);
-  --sk-spine-shadow: inset 0 -3px #e3f0db, 1px 2px 2px #18424938;
+  --sk-ink: #103954;
+  --sk-muted: #345c73;
+  --sk-note-ink: #2046a2;
+  --sk-border: #2778ab;
+  --sk-accent: #104e75;
+  --sk-focus: var(--sk-ink);
+  --sk-frame: linear-gradient(#f7ffff, #bbedff 5%, #75d0fb 49%, #69c8f7 52%, #4abaf0 93%, #b6efff);
+  --sk-sidebar-fill: linear-gradient(#60bef5, #a1dfff 8.5%, #8ad6ff 26%, #c7ecff 58%);
+  --sk-frame-bevel: inset 0 2px 1px white, inset 0 -2px 1px #ffffffb8, 0 2px 4px #094b7852;
+  --sk-round: 12px;
+
+  /* Resting control, selected tab, pointer hover, momentary press and idle tab. */
+  --sk-surface: linear-gradient(white, #eafbff 9%, #b6e9ff 48%, #7fc8f2 51%, #a7e7ff 90%, #e6fcff);
+  --sk-surface-bevel: inset 0 1px 1px #fffffff2, 0 2px 3px #06538340;
+  --sk-tab: linear-gradient(white, #f0fcff 45%, #d1f3ff 50%, #f7fffe);
+  --sk-tab-edge: 1px solid var(--sk-border);
+  --sk-tab-radius: 9px;
+  --sk-bevel: inset 0 2px 2px #fffffffc, inset 0 -1px 1.4px #ffffffd9, 0 2px 3px #11588a52;
+  --sk-surface-hover: linear-gradient(#ffffff66, #e5f8ff33), var(--sk-surface);
+  --sk-surface-pressed: linear-gradient(#f4ffff, #c0ffff 10%, #72eef6 47%, #26ccdf 49%, #45e3ed 82%, #cfffff);
+  --sk-pressed-bevel: inset 0 1px 3px #147ebb, inset 0 -1px 2px #e5f8ff;
+  --sk-surface-inactive: transparent;
+
+  /* Keep --sk-paper a color: the v0.2 editor composes its own background. */
+  --sk-paper: #fffdf4;
+  --sk-paper-fill: linear-gradient(90deg, #f8f5e5, #edead9 2.2%, #fffcf2 8%, #fffdf6 82%, #f9f6ec 98%, #eee9d8);
+  --sk-rules: #b5cfe8;
+  --sk-leading: 31px;
+  /* Soften the rule where small secondary text crosses it. */
+  --sk-rule-ink: rgb(from var(--sk-rules) r g b / 95%);
+  --sk-ruling: repeating-linear-gradient(transparent 0 calc(var(--sk-leading) - 1px),
+    var(--sk-rule-ink) calc(var(--sk-leading) - 1px) var(--sk-leading));
+  --sk-margin-color: #f49892;
+  --sk-paper-margin: linear-gradient(90deg, transparent 33px, var(--sk-margin-color) 33px 34px,
+    transparent 34px 36px, var(--sk-margin-color) 36px 37px, transparent 37px);
+  --sk-margin: inset 2px 0 var(--sk-margin-color);
+  --sk-cover: #197e86;
+  --sk-nav-radius: 13px 13px 0 0;
+  --sk-spine-border: #377909;
+  --sk-spine-radius: 4px;
+  --sk-spine-fill: linear-gradient(#a6f511, #65c900 43%, #47b100 53%, #217501);
+  --sk-spine-shadow: inset 0 1px 1px #ffffffe6, 0 2px 3px #042b0e63;
 
   --sk-scheme: light;
-  --sk-ui-family: system-ui, sans-serif;
-  --sk-page-family: Georgia, serif;
-  --sk-emphasis: 600;
-  --sk-panel-font: 14px var(--sk-ui-family);
-  --sk-title-font: var(--sk-emphasis) 24px/1.12 var(--sk-page-family);
-  --sk-title-tracking: -.04em;
-  --sk-heading-font: var(--sk-emphasis) 18px/1.3 var(--sk-page-family);
-  --sk-note-font: 16px/var(--sk-leading) var(--sk-page-family);
+  --sk-ui-family: "DM Sans", system-ui, sans-serif;
+  --sk-page-family: Lora, Baskerville, Georgia, serif;
+  --sk-note-family: Caveat, "Brush Script MT", "Segoe Print", cursive;
+  --sk-emphasis: 700;
+  --sk-panel-font: 500 14px/20px var(--sk-ui-family);
+  --sk-title-font: var(--sk-emphasis) 24px/30px var(--sk-page-family);
+  --sk-title-tracking: normal;
+  --sk-heading-font: var(--sk-emphasis) 17px/23px var(--sk-page-family);
+  --sk-note-font: 23px/var(--sk-leading) var(--sk-note-family);
   --sk-caption-size: 12px;
   --sk-close-size: 22px;
 }
@@ -38,20 +65,55 @@
 :root[data-skeu-theme="metro"] {
   --sk-ink: #192e3b;
   --sk-muted: #3e5962;
+  --sk-note-ink: var(--sk-ink);
   --sk-accent: #006565;
+  --sk-focus: var(--sk-accent);
   --sk-border: #497572;
   --sk-frame: linear-gradient(90deg, #a7e3df 0 72%, #a0dcd7 72%);
+  --sk-sidebar-fill: var(--sk-frame);
+  --sk-frame-bevel: none;
+  --sk-surface: var(--sk-paper);
+  --sk-surface-bevel: none;
+  --sk-surface-hover: #e0f3ef;
+  --sk-surface-pressed: #b4ded9;
+  --sk-pressed-bevel: none;
   --sk-tab: #f7fffd;
   --sk-tab-edge: 3px solid var(--sk-accent);
+  --sk-tab-radius: 0 0 3px 3px;
   --sk-round: 0px;
+  --sk-nav-radius: 0;
   --sk-bevel: none;
   --sk-paper: #fafafa;
+  --sk-paper-fill: var(--sk-paper);
   --sk-rules: #adc6c433;
+  --sk-rule-ink: var(--sk-rules);
+  --sk-leading: 28px;
+  --sk-margin-color: var(--sk-accent);
+  --sk-paper-margin: none;
   --sk-margin: inset 3px 0 var(--sk-accent);
+  --sk-cover: #3da69e;
+  --sk-spine-fill: var(--sk-cover);
+  --sk-spine-border: #246d72;
   --sk-spine-radius: 0;
-  --sk-spine-fill: #3da69e;
   --sk-spine-shadow: none;
+  --sk-ui-family: system-ui, sans-serif;
   --sk-page-family: var(--sk-ui-family);
+  --sk-note-family: var(--sk-ui-family);
+  --sk-emphasis: 600;
+  --sk-panel-font: 14px var(--sk-ui-family);
+  --sk-title-font: var(--sk-emphasis) 24px/1.12 var(--sk-page-family);
+  --sk-title-tracking: -.04em;
+  --sk-heading-font: var(--sk-emphasis) 18px/1.3 var(--sk-page-family);
+  --sk-note-font: 16px/var(--sk-leading) var(--sk-note-family);
+}
+
+@media (prefers-contrast: more) and (forced-colors: none) {
+  :root[data-skeu-theme] {
+    --sk-border: var(--sk-ink);
+    --sk-muted: var(--sk-ink);
+    --sk-focus: var(--sk-ink);
+    --sk-accent: var(--sk-ink);
+  }
 }
 
 /* Let Firefox draw its own toolbars and selected tab in forced colors. */
@@ -77,12 +139,25 @@
     --sk-scheme: light dark;
     --sk-ink: CanvasText;
     --sk-muted: CanvasText;
+    --sk-note-ink: CanvasText;
+    --sk-focus: CanvasText;
     --sk-accent: CanvasText;
     --sk-border: ButtonText;
     --sk-frame: Canvas;
+    --sk-sidebar-fill: Canvas;
+    --sk-frame-bevel: none;
+    --sk-surface: ButtonFace;
+    --sk-surface-hover: ButtonFace;
+    --sk-surface-pressed: ButtonFace;
+    --sk-surface-bevel: none;
+    --sk-pressed-bevel: none;
     --sk-tab: ButtonFace;
     --sk-bevel: none;
     --sk-paper: Canvas;
+    --sk-paper-fill: Canvas;
+    --sk-paper-margin: none;
+    --sk-margin-color: CanvasText;
+    --sk-cover: Canvas;
     --sk-rules: ButtonText;
     --sk-ruling: none;
     --sk-margin: none;
