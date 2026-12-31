@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El lago de Bled</title>
+<style>
+  @font-face { font-family: Lora; src: url("/fonts/Lora.ttf"); font-weight: 400 700 }
+  @font-face { font-family: "DM Sans"; src: url("/fonts/DMSans.ttf"); font-weight: 100 1000 }
+  * { box-sizing: border-box }
+  body { margin: 0; color: #152f31; background: white; font: 17px/27px Lora, Georgia, serif }
+  header { border-bottom: 1px solid #d9e5e1 }
+  nav, main { max-width: 1050px; margin: auto; padding-inline: 40px }
+  nav, .sections, .brand, .heading, .actions { display: flex; align-items: center }
+  nav, .heading { justify-content: space-between }
+  nav { height: 76px }
+  .brand { gap: 8px; color: #175c48; font-size: 24px; font-weight: bold; letter-spacing: -.04em }
+  .sections { gap: 24px; font: 500 14px/20px "DM Sans", system-ui, sans-serif }
+  main { height: calc(100vh - 77px); padding-block: 32px 36px; display: flex; flex-direction: column; gap: 24px }
+  .heading { align-items: flex-end; flex: none; height: 88px }
+  .place { display: flex; align-items: center; gap: 6px; color: #175c48; font: bold 12px/18px "DM Sans", system-ui, sans-serif; letter-spacing: .16em }
+  h1 { margin: 8px 0 0; font-size: 50px; font-weight: 600; line-height: 62px; letter-spacing: -.04em }
+  .actions { height: 56px; gap: 10px; color: #175c48 }
+  .actions span { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid; border-radius: 50% }
+  .lake { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 10px }
+  p { margin: 0 }
+  svg { display: block }
+</style>
+<header><nav aria-label="Atlas Verde">
+  <strong class="brand"><svg width="38" height="31.09" viewBox="0 0 38 31.09" aria-hidden="true">
+    <circle cx="27.64" cy="7.77" r="5.18" fill="#f2bc42"/>
+    <path transform="translate(12.95 9.50)" fill="#70ac43" fill-rule="evenodd" d="M12.09 0 24.18 19.86H0ZM12.09 3.45l-5.18 8.64 3.45-2.59 2.59 2.59 1.73-2.59 2.59 2.59Z"/>
+    <path transform="translate(.86 3.45)" fill="#075b46" fill-rule="evenodd" d="M13.82 0 29.36 25.91H0ZM13.82 4.32 7.77 15.55l4.32-2.6 2.59 3.46 2.59-3.46 3.46 3.46Z"/>
+  </svg>Atlas Verde</strong>
+  <div class="sections"> <span>Destinos</span><span>Naturaleza</span><span>Rutas</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-label="Buscar"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg></div>
+</nav></header>
+<main>
+  <div class="heading"><div><div class="place"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 17s6-6 6-10A6 6 0 1 0 2 7c0 4 6 10 6 10Z"/><circle cx="8" cy="7" r="2"/></svg>ESLOVENIA</div><h1>El lago de Bled</h1></div>
+  <div class="actions" aria-hidden="true"><span><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h12v15l-6-4-6 4z"/></svg></span><span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7v10h14V7M9 12V1m-4 4 4-4 4 4"/></svg></span></div></div>
+  <img class="lake" src="/lake.png" alt="El lago de Bled con una barca en primer plano y la isla frente a los Alpes Julianos">
+  <p>En los Alpes Julianos, un sendero bordea el lago entre bosques y pequeños embarcaderos. En cada curva, la iglesia de la isla se asoma entre los árboles.</p>
+</main>
+</html>
