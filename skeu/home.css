@@ -263,15 +263,19 @@
     font: 400 22px/25px var(--sk-note-family, cursive);
     color: var(--sk-note-ink, #2046a2);
   }
+  .home-customization {
+    position: relative;
+    align-self: flex-end;
+    inline-size: min(154px, 100%);
+    margin-block-start: 36px;
+  }
   .home-customize {
     display: flex;
-    align-self: flex-end;
     align-items: center;
     justify-content: center;
     gap: 9px;
-    min-inline-size: min(154px, 100%);
+    inline-size: 100%;
     min-block-size: 38px;
-    margin-block-start: 36px;
     border-color: var(--home-edge);
     border-radius: var(--home-pill);
     background: var(--home-glass);
@@ -286,13 +290,19 @@
   }
 }
 
-/* The expanded v0.4 form includes per-instance settings and move controls.
- * Let it participate in scrolling so every row remains reachable by keyboard. */
+/* Personalizar and its panel share a scroll container, including when a long
+ * widget list puts the button below the initial viewport. */
 #skeu-home {
   .home-settings {
-    align-self: flex-end;
-    inline-size: min(410px, 100%);
-    margin-block-start: 12px;
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + 11px);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: min(380px, 100cqi);
+    max-block-size: min(350px, calc(100vh - 160px));
     padding: 16px;
     border: 1px solid var(--home-edge);
     border-radius: var(--home-card-radius);
@@ -300,9 +310,15 @@
     background: var(--home-sheet);
     overflow-wrap: anywhere;
   }
-  /* When Personalizar focuses its first button, reveal the form below it too. */
-  .home-add button { scroll-margin-block-end: min(52vh, 440px); }
-  .home-settings-list { margin-block: 12px; }
+  .home-settings-list {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    /* Reserve room for the focus outline at the edges of the scrollport. */
+    margin-inline: -5px;
+    padding: 5px;
+    scroll-padding: 5px;
+  }
   .home-add { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .home-settings-item {
     display: grid;
@@ -325,7 +341,7 @@
   }
   .home-drag:active { cursor: grabbing; }
   .home-settings button[aria-disabled="true"] { cursor: default; color: var(--home-muted); border-style: dashed; }
-  .home-settings > button { color: var(--home-action-ink); background: var(--home-action); }
+  .home-settings > button { align-self: flex-end; color: var(--home-action-ink); background: var(--home-action); }
   .home-status:not(:empty) {
     align-self: flex-end;
     margin-block-start: 8px;
