@@ -168,14 +168,27 @@
   #skeu-recents:not(:empty) { border-bottom: 1px solid var(--sk-border); padding-block-end: 8px; }
   #skeu-navigation :focus-visible { outline: 2px solid var(--sk-focus, var(--sk-accent)); outline-offset: -2px; }
   #sidebar-container:not([sidebar-launcher-expanded]) {
-    #skeu-navigation { padding-inline: 8px; }
+    #skeu-navigation {
+      padding: 0 8px 8px; margin-block-end: 8px;
+      border-block-end: 1px solid var(--sk-border);
+    }
     .skeu-window-row { justify-content: center; }
+    .skeu-brand { height: 38px; }
     .skeu-orb { width: 38px; height: 38px; }
     .skeu-brand span, .skeu-recent-heading, .skeu-site span:last-child { display: none; }
-    #skeu-favorites { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    #skeu-favorites {
+      grid-template-columns: minmax(0, 1fr); grid-auto-rows: 35px; gap: 7px;
+      /* Scroll whole favorite rows while reserving space for history and native tab groups. */
+      max-height: calc(round(down, clamp(42px, 100vh - 580px, 378px), 42px) - 7px);
+      overflow-y: auto; scrollbar-width: thin; margin-block: 8px;
+      scroll-snap-type: y proximity;
+    }
     .skeu-site { justify-content: center; }
-    #skeu-favorites .skeu-site { height: 36px; }
+    #skeu-favorites .skeu-site { height: 35px; scroll-snap-align: start; }
     #skeu-favorites img { width: 24px; height: 24px; }
+    #skeu-new-tab { width: 100%; border-block-start-color: var(--sk-border); border-radius: 0; }
+    #skeu-recents:not(:empty) { border: 0; padding: 0; }
+    #skeu-recents .skeu-site { height: 28px; }
   }
 }
 /* When Firefox reserves a separate title/menu bar or overlays the sidebar on
@@ -187,7 +200,11 @@
     #nav-bar .titlebar-buttonbox-container {
       position: fixed; inset-inline-start: 8px; top: 12px; margin: 0; z-index: 2;
     }
-    &:has(#sidebar-container:not([sidebar-launcher-expanded])) .skeu-window-row { padding-top: 24px; }
+    &:has(#sidebar-container:not([sidebar-launcher-expanded])) {
+      .skeu-window-row { padding-top: 24px; }
+      /* The native three-button cluster is wider than the 64px rail. */
+      #nav-bar { padding-inline-start: max(10px, calc(100px - var(--skeu-launcher-measured, 64px))); }
+    }
   }
 }
 @media (forced-colors: none) {
