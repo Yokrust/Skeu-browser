@@ -140,17 +140,17 @@
   }
   .skeu-brand { display: flex; height: 54px; gap: 9px; align-items: center; justify-content: center; }
   .skeu-orb {
-    display: block; width: 44px; height: 44px;
+    display: block; width: 36px; height: 36px;
     background: url("hoja.svg") 95% 94% / 49% auto no-repeat,
       url("globo.svg") 14% 14% / 91% auto no-repeat;
   }
-  .skeu-brand span { font: italic 700 36px/44px var(--sk-ui-family); letter-spacing: -1.9px; text-shadow: 0 1px 1px white; }
+  .skeu-brand span { font: italic 700 29px/38px var(--sk-ui-family); letter-spacing: -1.3px; text-shadow: 0 1px 1px white; }
   #skeu-favorites {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-    margin-block: 16px 12px;
+    margin-block: 12px 14px;
     &:empty { display: none; }
-    .skeu-site { justify-content: center; height: 50px; border-radius: 12px; }
-    img { width: 30px; height: 30px; }
+    .skeu-site { justify-content: center; height: 46px; border-radius: 11px; }
+    img { width: 25px; height: 25px; }
     span { display: none; }
   }
   .skeu-site {
@@ -160,17 +160,34 @@
     img { width: 20px; height: 20px; flex-shrink: 0; object-fit: contain; }
     span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   }
+  #skeu-new-tab { width: 100%; }
   .skeu-recent-heading {
-    display: flex; align-items: center; justify-content: space-between;
-    border-top: 1px solid var(--sk-border); padding-block-start: 8px;
-    strong { font: 700 16px/22px var(--sk-ui-family); }
+    display: flex; align-items: center; gap: 4px;
+    border-top: 1px solid var(--sk-divider, var(--sk-border));
+    margin-block-start: 6px; padding-block-start: 6px;
   }
-  #skeu-recents:not(:empty) { border-bottom: 1px solid var(--sk-border); padding-block-end: 8px; }
+  #skeu-recent-toggle {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+    min-height: 36px; padding-inline: 6px; border: 0; border-radius: 8px;
+    background: transparent; color: inherit; cursor: pointer;
+    strong { font: 600 14px/20px var(--sk-ui-family); }
+    &::before {
+      content: ""; width: 16px; height: 16px; flex: none;
+      background-color: currentColor; mask: url("plegado.svg") center / contain no-repeat;
+    }
+    &:dir(rtl)::before { transform: scaleX(-1); }
+    &[aria-expanded="true"]::before { mask-image: url("desplegado.svg"); }
+  }
+  #skeu-recent-empty { margin: 6px; color: var(--sk-muted); }
+  #skeu-recents .skeu-site { color: var(--sk-muted); }
+  #sidebar-container[sidebar-launcher-expanded] #skeu-navigation {
+    border-block-end: 1px solid var(--sk-divider, var(--sk-border));
+  }
   #skeu-navigation :focus-visible { outline: 2px solid var(--sk-focus, var(--sk-accent)); outline-offset: -2px; }
   #sidebar-container:not([sidebar-launcher-expanded]) {
     #skeu-navigation {
       padding: 0 8px 8px; margin-block-end: 8px;
-      border-block-end: 1px solid var(--sk-border);
+      border-block-end: 1px solid var(--sk-divider, var(--sk-border));
     }
     .skeu-window-row { justify-content: center; }
     .skeu-brand { height: 38px; }
@@ -178,17 +195,15 @@
     .skeu-brand span, .skeu-recent-heading, .skeu-site span:last-child { display: none; }
     #skeu-favorites {
       grid-template-columns: minmax(0, 1fr); grid-auto-rows: 35px; gap: 7px;
-      /* Scroll whole favorite rows while reserving space for history and native tab groups. */
-      max-height: calc(round(down, clamp(42px, 100vh - 580px, 378px), 42px) - 7px);
+      /* Keep whole favorite rows and leave room for native tab groups. */
+      max-height: calc(round(down, clamp(42px, 100vh - 496px, 378px), 42px) - 7px);
       overflow-y: auto; scrollbar-width: thin; margin-block: 8px;
       scroll-snap-type: y proximity;
     }
     .skeu-site { justify-content: center; }
     #skeu-favorites .skeu-site { height: 35px; scroll-snap-align: start; }
     #skeu-favorites img { width: 24px; height: 24px; }
-    #skeu-new-tab { width: 100%; border-block-start-color: var(--sk-border); border-radius: 0; }
-    #skeu-recents:not(:empty) { border: 0; padding: 0; }
-    #skeu-recents .skeu-site { height: 28px; }
+    #skeu-new-tab { border-block-start-color: var(--sk-divider, var(--sk-border)); border-radius: 0; }
   }
 }
 /* When Firefox reserves a separate title/menu bar or overlays the sidebar on
@@ -210,11 +225,12 @@
 @media (forced-colors: none) {
   :root[data-skeu-theme="aero"]:not([privatebrowsingmode]) {
     --skeu-glass-button: var(--sk-surface, linear-gradient(#fff, #eafbff 9%, #b6e9ff 48%, #7fc8f2 51%, #a7e7ff 90%, #e6fcff));
-    --skeu-control-shadow: inset 0 1px 1px #fff, 0 2px 3px #06538350;
+    --skeu-control-shadow: var(--sk-surface-bevel, inset 0 1px white, 0 1px 2px #1e536526);
+    --skeu-edge: var(--sk-glass-edge, var(--sk-border));
     #nav-bar {
       min-height: var(--sk-toolbar-height, 64px); padding-inline: 10px;
-      background: var(--sk-frame) !important; border: 1px solid var(--sk-border);
-      border-radius: 12px; box-shadow: inset 0 1px 1px white, inset 0 -1px 1px #e8ffff;
+      background: var(--sk-frame) !important; border: 1px solid var(--skeu-edge);
+      border-radius: 0 0 9px 9px; box-shadow: inset 0 1px 1px white, inset 0 -1px 1px #e8ffff;
       --urlbar-min-height: 40px;
     }
     &[skeu-vertical] #nav-bar {
@@ -233,7 +249,7 @@
     #nav-bar :is(#back-button, #forward-button, #stop-button, #reload-button, #home-button, #PanelUI-menu-button, #skeu-toggle) {
       box-sizing: border-box; width: 40px; height: 38px; padding: 0; margin-inline: 3px;
       align-self: center; justify-content: center; align-items: center;
-      border: 1px solid var(--sk-border); border-radius: 19px; color: #103954;
+      border: 1px solid var(--skeu-edge); border-radius: 19px; color: #103954;
       background: var(--skeu-glass-button); box-shadow: var(--skeu-control-shadow);
       > .toolbarbutton-icon { padding: 0; width: 20px; height: 20px; background: transparent; }
       &[disabled] { opacity: .7; }
@@ -244,21 +260,26 @@
     #home-button .toolbarbutton-icon { list-style-image: url("inicio.svg"); }
     #PanelUI-menu-button .toolbarbutton-icon { list-style-image: url("menu.svg"); }
     #nav-bar #back-button {
-      width: 46px; height: 46px; border-radius: 50%; color: white; border-color: #004d97;
-      background: linear-gradient(#e4f7ff, #9ae0ff 10%, #208bff 43%, #0267e9 50%, #003ca1 74%, #006bda 87%, #6cddfe);
+      width: 42px; height: 42px; border-radius: 50%; color: white; border-color: #246c9b;
+      background: linear-gradient(#d6f5ff, #7cc2ed 14%, #3588cf 47%, #1868b2 50%, #17579e 72%, #54b7e0 96%, #c3f9ff);
     }
     #nav-bar :is(#back-button, #forward-button, #stop-button, #reload-button, #home-button) { margin-inline: 3.5px; }
     #nav-bar #PanelUI-menu-button { width: 42px; border-radius: 11px; }
     #nav-bar #skeu-toggle {
       width: 136px; height: 40px; border-radius: 12px; gap: 8px; flex: none;
-      display: flex; flex-direction: row; align-items: center; justify-content: center;
+      display: grid; grid-template-columns: 21px max-content; place-content: center; align-items: center;
       font: 700 14px/20px var(--sk-ui-family);
       &[aria-expanded="true"] {
-        border-color: #00768a;
-        background: linear-gradient(#f4ffff, #c0ffff 10%, #72eef6 47%, #26ccdf 49%, #45e3ed 82%, #cfffff);
+        border-color: #58969c;
+        background: linear-gradient(#edfffe, #cff5f2 48%, #a4dedf 51%, #def9f7);
+        box-shadow: inset 0 1px 3px #256c7d35, 0 1px 1px white;
       }
-      .toolbarbutton-icon { display: flex; width: 25px; height: 27px; list-style-image: url("libreta.png"); }
-      .toolbarbutton-text { display: block; flex: none; align-self: center; padding: 0; margin: 0; background: none; }
+      .toolbarbutton-icon { display: flex; width: 21px; height: 23px; list-style-image: url("libreta.png"); }
+      .toolbarbutton-text {
+        display: flex; align-items: center; min-height: 0; padding: 0; margin: 0; background: none;
+      }
+      /* Focus belongs to the entire control, including its notebook icon. */
+      &:focus-visible > :is(.toolbarbutton-icon, .toolbarbutton-text) { outline: none; }
     }
     #nav-bar :is(#back-button, #forward-button, #stop-button, #reload-button, #home-button, #PanelUI-menu-button, #skeu-toggle):not([disabled]) {
       &:hover { box-shadow: inset 0 0 0 2px #ffffffbe, var(--skeu-control-shadow); }
@@ -267,13 +288,14 @@
     }
     .tabbrowser-tab:not([selected], [visuallyselected], [multiselected], :hover) .tab-background { background: var(--sk-surface-inactive, transparent); }
     &[skeu-vertical] #sidebar-container {
-      background: linear-gradient(#c7ecff, #c7ecffe6 20%, #c7ecff78 48%, transparent 66%) center bottom / 254px 254px no-repeat,
+      background: linear-gradient(#dceff9, #dceff9f5 26%, #e1f3fabc 50%, #eef7fc42 82%, #fbfff51c) center bottom / 254px 254px no-repeat,
         url("pradera.png") center bottom / 254px 254px no-repeat,
         var(--sk-sidebar-fill, linear-gradient(#60bef5, #a1dfff 8.5%, #8ad6ff 26%, #c7ecff 58%));
-      border-inline-end: 1px solid var(--sk-border); color: var(--sk-ink); color-scheme: light;
+      border-inline-end: 1px solid var(--skeu-edge); color: var(--sk-ink); color-scheme: light;
       --tab-selected-textcolor: var(--sk-ink);
       --tab-selected-textcolor-inactive: var(--sk-ink);
       .tabbrowser-tab .tab-content { color: var(--sk-ink); }
+      .tabbrowser-tab:not([pending], [discarded]) .tab-label-container { opacity: 1; }
       #tabbrowser-tabs[expanded] .tab-group-label-container { margin-inline-start: 18px; }
       #tabbrowser-tabs[expanded] .tab-group-label {
         box-sizing: border-box; padding-block: 8px; padding-inline: 53px 5px; max-width: 100%; min-height: 36px;
@@ -285,6 +307,7 @@
       }
       #tabbrowser-tabs[expanded] tab-group[collapsed] .tab-group-label {
         background-image: url("plegado.svg"), url("carpeta-cerrada.svg");
+        &:not(:focus-visible, .tablist-keyboard-focus, [dragover-groupTarget]) { outline-color: transparent; }
       }
       #tabbrowser-tabs[expanded] {
         tab-group > .tabbrowser-tab:not([pinned]) { margin-inline-start: 32px; }
@@ -306,7 +329,14 @@
         background: var(--sk-tab); box-shadow: var(--sk-bevel);
       }
       .tabbrowser-tab:is([selected], [visuallyselected]) .tab-label { font-weight: 700; }
-      #skeu-favorites .skeu-site { border-color: var(--sk-border); background: var(--skeu-glass-button); box-shadow: var(--skeu-control-shadow); }
+      #skeu-favorites .skeu-site {
+        border-color: var(--skeu-edge);
+        background: linear-gradient(#ffffffba, #ffffff70 48%, #ebf7ff5c 51%, #ffffff91);
+        box-shadow: inset 0 1px 1px #fff, 0 1px 1px #225a7821;
+      }
+      #skeu-favorites .skeu-site:is(:hover, :focus-visible) {
+        border-color: var(--sk-border); box-shadow: var(--skeu-control-shadow);
+      }
       #skeu-navigation :is(a, button):hover { background: var(--sk-surface-hover, #e3faff); }
       #skeu-navigation :is(a, button):active { background: var(--sk-surface-pressed, #a7edff); box-shadow: var(--sk-pressed-bevel, inset 0 2px 3px #17638885); }
     }

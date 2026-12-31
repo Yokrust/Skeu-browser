@@ -7,11 +7,15 @@
     <html:span aria-hidden="true">Skeu</html:span>
   </html:div>
   <html:nav id="skeu-favorites" aria-label="Favoritos de la barra de marcadores"></html:nav>
-  <html:div class="skeu-recent-heading"><html:strong>Recientes</html:strong>
-    <html:button id="skeu-history" type="button" aria-label="Ver historial" title="Ver historial">···</html:button>
-  </html:div>
   <html:button class="skeu-site" id="skeu-new-tab" type="button" title="Nueva pestaña">
     <html:span aria-hidden="true">＋</html:span><html:span>Nueva pestaña</html:span>
   </html:button>
-  <html:nav id="skeu-recents" aria-label="Páginas recientes"></html:nav>
+  <html:div class="skeu-recent-heading">
+    <html:button id="skeu-recent-toggle" type="button" aria-controls="skeu-recents" aria-expanded="false">
+      <html:strong>Recientes</html:strong>
+    </html:button>
+    <html:button id="skeu-history" type="button" aria-label="Ver historial" title="Ver historial">···</html:button>
+  </html:div>
+  <html:nav id="skeu-recents" aria-label="Páginas recientes" hidden="hidden"></html:nav>
+  <html:p id="skeu-recent-empty" hidden="hidden">Aún no hay páginas recientes.</html:p>
 </html:div>

@@ -32,9 +32,12 @@ window.addEventListener("load", async function startNavigation() {
   const fold = byId("skeu-fold");
   const favorites = byId("skeu-favorites");
   const recents = byId("skeu-recents");
+  const recentToggle = byId("skeu-recent-toggle");
+  const recentEmpty = byId("skeu-recent-empty");
   const tabs = gBrowser.tabContainer;
-  const events = ["bookmark-added", "bookmark-removed", "bookmark-moved", "bookmark-title-changed",
-    "bookmark-url-changed", "page-visited", "page-removed", "history-cleared", "page-title-changed"];
+  const bookmarkEvents = ["bookmark-added", "bookmark-removed", "bookmark-moved", "bookmark-title-changed",
+    "bookmark-url-changed"];
+  const historyEvents = ["page-visited", "page-removed", "history-cleared", "page-title-changed"];
   let attached = false;
   let revision = 0;
   let refreshTimer;
@@ -79,13 +82,16 @@ window.addEventListener("load", async function startNavigation() {
         WHERE b.parent = (SELECT id FROM moz_bookmarks WHERE guid = :folder)
         AND (p.url LIKE :https OR p.url LIKE :http) ORDER BY b.position LIMIT 9`,
         { ...protocols, folder: PlacesUtils.bookmarks.toolbarGuid }),
-      db.executeCached(`SELECT url AS itemKey, url, title FROM moz_places WHERE last_visit_date IS NOT NULL
+      recents.hidden ? [] : db.executeCached(`SELECT url AS itemKey, url, title FROM moz_places WHERE last_visit_date IS NOT NULL
         AND hidden = 0 AND (url LIKE :https OR url LIKE :http)
         ORDER BY last_visit_date DESC LIMIT 3`, protocols),
     ]);
     if (request !== revision) return;
     fillLinks(favorites, marks);
-    fillLinks(recents, visits);
+    if (!recents.hidden) {
+      fillLinks(recents, visits);
+      recentEmpty.hidden = visits.length > 0;
+    }
   }
 
   function scheduleRefresh() {
@@ -109,6 +115,26 @@ window.addEventListener("load", async function startNavigation() {
   byId("skeu-history").addEventListener("click", () => PlacesCommandHook.showPlacesOrganizer("History"));
   fold.addEventListener("click", () => SidebarController.handleToolbarButtonClick());
 
+  // Reveal history only in the window that requested it. Invalidate any
+  // in-flight query when hiding the list, including on a switch to Metro.
+  function showRecents(show) {
+    if (recents.hidden === !show) return;
+    if (!show && recents.contains(document.activeElement)) {
+      (fold.getAttribute("aria-expanded") === "true" ? recentToggle : fold).focus();
+    }
+    recentToggle.setAttribute("aria-expanded", String(show));
+    recents.hidden = !show;
+    recentEmpty.hidden = true;
+    if (show) {
+      PlacesUtils.observers.addListener(historyEvents, scheduleRefresh);
+    } else {
+      PlacesUtils.observers.removeListener(historyEvents, scheduleRefresh);
+      recents.replaceChildren();
+    }
+    scheduleRefresh();
+  }
+  recentToggle.addEventListener("click", () => showRecents(recents.hidden));
+
   function sync() {
     const enabled = root.dataset.skeuTheme === "aero" && tabs.getAttribute("orient") === "vertical" &&
       !sidebar.hidden && !root.hasAttribute("customizing") && !root.hasAttribute("inDOMFullscreen");
@@ -118,13 +144,14 @@ window.addEventListener("load", async function startNavigation() {
     fold.setAttribute("aria-expanded", String(expanded));
     fold.title = expanded ? "Plegar barra lateral" : "Desplegar barra lateral";
     fold.setAttribute("aria-label", fold.title);
+    if (!enabled || !expanded) showRecents(false);
     if (attached === enabled) return;
     attached = enabled;
     if (enabled) {
-      PlacesUtils.observers.addListener(events, scheduleRefresh);
+      PlacesUtils.observers.addListener(bookmarkEvents, scheduleRefresh);
       scheduleRefresh();
     } else {
-      PlacesUtils.observers.removeListener(events, scheduleRefresh);
+      PlacesUtils.observers.removeListener(bookmarkEvents, scheduleRefresh);
       ++revision;
       clearTimeout(refreshTimer);
     }
@@ -197,7 +224,8 @@ window.addEventListener("load", async function startNavigation() {
   window.addEventListener("unload", () => {
     ++revision;
     clearTimeout(refreshTimer);
-    if (attached) PlacesUtils.observers.removeListener(events, scheduleRefresh);
+    if (attached) PlacesUtils.observers.removeListener(bookmarkEvents, scheduleRefresh);
+    if (!recents.hidden) PlacesUtils.observers.removeListener(historyEvents, scheduleRefresh);
     observer.disconnect();
     resize.disconnect();
   }, { once: true });

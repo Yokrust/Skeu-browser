@@ -42,7 +42,7 @@ def check_labels(browser):
     assert labels[0] == ["14px", "20px", "700", "ellipsis", True], labels
     assert labels[1] == ["14px", "20px", "700", "ellipsis", True], labels
     assert labels[2][:3] == ["14px", "20px", "500"], labels
-    assert labels[3][:3] == ["16px", "22px", "700"], labels
+    assert labels[3][:3] == ["14px", "20px", "600"], labels
 
 
 def test():
@@ -68,6 +68,28 @@ def test():
                 browser.command("WebDriver:SetWindowRect", {"width": width, "height": height})
                 check_toolbar(browser)
                 check_labels(browser)
+
+            # The disclosure never reopens just because the user expands the rail.
+            browser.js("""
+                window.recentToggle = document.getElementById("skeu-recent-toggle");
+                window.recentList = document.getElementById("skeu-recents");
+                window.recentToggle.focus();
+                const {PlacesUtils} = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+                return PlacesUtils.history.insert({url: "https://example.org/reading", title: "Lectura",
+                    visits: [{date: new Date(), transition: PlacesUtils.history.TRANSITIONS.LINK}]});
+            """)
+            browser.wait("window.recentList.hidden && !window.recentList.childElementCount")
+            browser.keys(ENTER)
+            browser.wait("window.recentToggle.getAttribute('aria-expanded') === 'true' && !window.recentList.hidden")
+            browser.wait("Array.from(window.recentList.children).some(a => a.href === 'https://example.org/reading')")
+            browser.keys(ENTER)
+            browser.wait("window.recentToggle.getAttribute('aria-expanded') === 'false' && window.recentList.hidden && !window.recentList.childElementCount")
+            browser.js("window.recentToggle.click(); document.getElementById('skeu-fold').click()")
+            browser.wait("!SidebarController.getUIState().launcherExpanded && window.recentList.hidden")
+            browser.wait("!document.getElementById('sidebar-container').hasAttribute('sidebar-ongoing-animations')")
+            browser.js("document.getElementById('skeu-fold').click()")
+            browser.wait("SidebarController.getUIState().launcherExpanded && !document.getElementById('sidebar-container').hasAttribute('sidebar-ongoing-animations')")
+            assert browser.js("return window.recentList.hidden && !window.recentList.childElementCount")
 
             browser.js("window.gURLBar.focus()")
             browser.keys(TAB)
