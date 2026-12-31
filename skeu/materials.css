@@ -18,40 +18,44 @@
   --sk-ink: #103954;
   --sk-muted: #345c73;
   --sk-note-ink: #2046a2;
-  --sk-border: #2778ab;
+  --sk-border: #507d98;
+  --sk-glass-edge: #6292ae80;
+  --sk-divider: #5689a44d;
   --sk-accent: #104e75;
-  --sk-focus: var(--sk-ink);
-  --sk-frame: linear-gradient(#f7ffff, #bbedff 5%, #75d0fb 49%, #69c8f7 52%, #4abaf0 93%, #b6efff);
-  --sk-sidebar-fill: linear-gradient(#60bef5, #a1dfff 8.5%, #8ad6ff 26%, #c7ecff 58%);
+  --sk-focus: #00569b;
+  --sk-frame: linear-gradient(115deg, #ffffff59, transparent 27%, #ffffff4a 58%, transparent 75%),
+    linear-gradient(#f7fcff, #d6edf9 12%, #c6e6f6 50%, #b7dcef 52%, #d9eff9);
+  --sk-sidebar-fill: radial-gradient(ellipse 130% 35% at 5% 0%, #ffffffa8, transparent),
+    linear-gradient(#9bcff0, #ceeafa 17%, #e2f3fa 51%, #dceff9 78%);
   --sk-frame-bevel: inset 0 2px 1px white, inset 0 -2px 1px #ffffffb8, 0 2px 4px #094b7852;
   --sk-round: 12px;
 
   /* Resting control, selected tab, pointer hover, momentary press and idle tab. */
-  --sk-surface: linear-gradient(white, #eafbff 9%, #b6e9ff 48%, #7fc8f2 51%, #a7e7ff 90%, #e6fcff);
-  --sk-surface-bevel: inset 0 1px 1px #fffffff2, 0 2px 3px #06538340;
-  --sk-tab: linear-gradient(white, #f0fcff 45%, #d1f3ff 50%, #f7fffe);
+  --sk-surface: linear-gradient(#fff, #effaff 18%, #e0f1fa 48%, #c4e4f5 51%, #d8effb 86%, #f1fbff);
+  --sk-surface-bevel: inset 0 1px 1px #fff, 0 1px 2px #1e536526;
+  --sk-tab: linear-gradient(#fff, #f7fcff 48%, #e6f5ff 51%, #fff);
   --sk-tab-edge: 1px solid var(--sk-border);
   --sk-tab-radius: 9px;
-  --sk-bevel: inset 0 2px 2px #fffffffc, inset 0 -1px 1.4px #ffffffd9, 0 2px 3px #11588a52;
+  --sk-bevel: inset 0 1px 1px white, 0 1px 3px #11588a26;
   --sk-surface-hover: linear-gradient(#ffffff66, #e5f8ff33), var(--sk-surface);
-  --sk-surface-pressed: linear-gradient(#f4ffff, #c0ffff 10%, #72eef6 47%, #26ccdf 49%, #45e3ed 82%, #cfffff);
+  --sk-surface-pressed: linear-gradient(#a4d2e5, #d2f1fe 52%, #f6fcff);
   --sk-pressed-bevel: inset 0 1px 3px #147ebb, inset 0 -1px 2px #e5f8ff;
   --sk-surface-inactive: transparent;
 
   /* Keep --sk-paper a color: the v0.2 editor composes its own background. */
   --sk-paper: #fffdf4;
   --sk-paper-fill: linear-gradient(90deg, #f8f5e5, #edead9 2.2%, #fffcf2 8%, #fffdf6 82%, #f9f6ec 98%, #eee9d8);
-  --sk-rules: #b5cfe8;
+  --sk-rules: #c5daec;
   --sk-leading: 31px;
   /* Soften the rule where small secondary text crosses it. */
   --sk-rule-ink: rgb(from var(--sk-rules) r g b / 95%);
   --sk-ruling: repeating-linear-gradient(transparent 0 calc(var(--sk-leading) - 1px),
     var(--sk-rule-ink) calc(var(--sk-leading) - 1px) var(--sk-leading));
-  --sk-margin-color: #f49892;
+  --sk-margin-color: #e8ada1;
   --sk-paper-margin: linear-gradient(90deg, transparent 33px, var(--sk-margin-color) 33px 34px,
     transparent 34px 36px, var(--sk-margin-color) 36px 37px, transparent 37px);
   --sk-margin: inset 2px 0 var(--sk-margin-color);
-  --sk-cover: #197e86;
+  --sk-cover: #5e999d;
   --sk-nav-radius: 13px 13px 0 0;
   --sk-spine-border: #377909;
   --sk-spine-radius: 4px;
@@ -119,6 +123,8 @@
 
 @media (prefers-contrast: more) and (forced-colors: none) {
   :root[data-skeu-theme] {
+    --sk-glass-edge: var(--sk-ink);
+    --sk-divider: var(--sk-ink);
     --sk-border: var(--sk-ink);
     --sk-muted: var(--sk-ink);
     --sk-focus: var(--sk-ink);
