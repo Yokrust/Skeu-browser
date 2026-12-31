@@ -159,6 +159,13 @@ def check_web_shortcuts(b):
 def open_index_note(b):
     b.js("document.getElementById('skeu-index').click()")
     b.wait("document.querySelector('#skeu-list button')")
+    b.focus_is("index")
+    # A save from another window must not temporarily remove the next Tab target.
+    assert b.js("""
+        const first = document.querySelector('#skeu-list button');
+        Services.obs.notifyObservers(null, "skeu-notebook-saved", first.dataset.url);
+        return !!document.querySelector('#skeu-list button');
+    """), "Index dropped its tab stop while refreshing"
     b.keys(TAB)
     assert b.js("return document.activeElement.matches('#skeu-list button')")
     b.keys(ENTER)

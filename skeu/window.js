@@ -77,8 +77,9 @@ window.addEventListener("load", function startNotebook() {
     element(pinned ? "source" : view).focus();
   }
 
-  async function renderIndex(request) {
-    if (!list.contains(document.activeElement)) {
+  async function renderIndex(request, refresh) {
+    // While the index is open, keep its tab stops until the next list is ready.
+    if (!refresh && !list.contains(document.activeElement)) {
       list.replaceChildren();
       element("empty").hidden = true;
     }
@@ -111,7 +112,7 @@ window.addEventListener("load", function startNotebook() {
     if (focused) nextFocus.focus();
   }
 
-  async function render() {
+  async function render({ refreshIndex = false } = {}) {
     const request = ++generation;
     key = null;
     element("retry").hidden = true;
@@ -127,7 +128,7 @@ window.addEventListener("load", function startNotebook() {
     try {
       book ??= ChromeUtils.importESModule("resource:///modules/SkeuNotebook.sys.mjs");
       if (view === "index" && !pinned) {
-        await renderIndex(request);
+        await renderIndex(request, refreshIndex);
         return;
       }
       const url = pinned ?? book.pageKey(selectedURI);
@@ -181,7 +182,7 @@ window.addEventListener("load", function startNotebook() {
       element("retry").hidden = true;
       status(note.value ? "Guardada en este dispositivo" : "Nota eliminada", !!note.value);
     }
-    if (!panel.hidden && view === "index" && !pinned) render();
+    if (!panel.hidden && view === "index" && !pinned) render({ refreshIndex: true });
   };
   const onError = (_subject, _topic, url) => {
     if (key === url) {
