@@ -8,11 +8,13 @@ window.addEventListener("load", function startNotebook() {
   const privateWindow = PrivateBrowsingUtils.isWindowPrivate(window);
   const themePref = "skeu.appearance.material";
   const openPref = "skeu.notebook.open";
+  const bledPref = "skeu.notebook.showBled";
   const note = element("note");
   const list = element("list");
   const material = element("theme");
   const trigger = element("material-trigger");
   const materials = element("materials");
+  const bled = element("bled-toggle");
   let book;
   let key;
   let generation = 0;
@@ -41,7 +43,7 @@ window.addEventListener("load", function startNotebook() {
       material.value = option.value;
       material.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    materials.append(choice);
+    materials.insertBefore(choice, bled.parentElement);
   }
   materials.addEventListener("beforetoggle", event => {
     if (event.newState !== "open") return;
@@ -224,6 +226,15 @@ window.addEventListener("load", function startNotebook() {
   element("theme").addEventListener("change", () => Services.prefs.setStringPref(themePref, element("theme").value));
   Services.prefs.addObserver(themePref, applyTheme);
   applyTheme();
+  function applyBled() {
+    bled.checked = Services.prefs.getBoolPref(bledPref, false);
+    panel.toggleAttribute("data-bled", bled.checked);
+  }
+  if (!privateWindow) {
+    bled.addEventListener("change", () => Services.prefs.setBoolPref(bledPref, bled.checked));
+    Services.prefs.addObserver(bledPref, applyBled);
+    applyBled();
+  }
   element("index").disabled = privateWindow;
   const stopTracking = !privateWindow && trackSelectedPage(gBrowser, uri => {
     if (uri === selectedURI) return;
@@ -239,6 +250,7 @@ window.addEventListener("load", function startNotebook() {
   window.addEventListener("unload", () => {
     ++generation;
     Services.prefs.removeObserver(themePref, applyTheme);
+    if (!privateWindow) Services.prefs.removeObserver(bledPref, applyBled);
     if (!privateWindow) for (const [topic, listener] of observers) Services.obs.removeObserver(listener, topic);
     if (stopTracking) stopTracking();
     book?.flush().catch(console.error);

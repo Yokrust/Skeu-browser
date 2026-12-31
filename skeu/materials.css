@@ -148,7 +148,8 @@
 #skeu-panel :focus-visible { outline: 2px solid var(--sk-accent); outline-offset: -2px; }
 
 /* The same sections and live controls serve both materials. */
-.skeu-paper { display: contents; }
+.skeu-paper, .skeu-writing-area { display: contents; }
+.skeu-blank-paper, #skeu-panel .skeu-bled-option { display: none; }
 .skeu-binding, #skeu-material-trigger, #skeu-material-label { display: none; }
 .skeu-save-state { flex-basis: 100%; }
 #skeu-list button > :is(strong, span) { display: block; }
@@ -370,6 +371,26 @@
       background: var(--paper-lines) 0 var(--rule-offset, 0px) / 100% var(--line-height) repeat-y;
       scrollbar-width: thin;
     }
+    /* When the user chooses the drawing, let the native editor size itself
+       to the actual wrapped lines. It gets the entire viewport for long notes.
+       Only the remaining paper can contain the illustration. */
+    &[data-bled]:has(#skeu-page[aria-pressed="true"]) .skeu-writing-area:has(#skeu-note:enabled:not(:placeholder-shown)) {
+      display: flex; flex-direction: column;
+      flex: 1; min-height: 0;
+      & #skeu-note {
+        field-sizing: content;
+        flex: 0 1 auto;
+        min-height: 0; max-height: 100%;
+        padding-bottom: 15px;
+      }
+      & .skeu-blank-paper {
+        display: block; flex: 1 1 0px;
+        min-height: 0; container-type: size;
+        overflow: clip; cursor: text;
+        /* The editor above adds 4px and 15px of padding to its ruled lines. */
+        background: var(--paper-lines) 0 -19px / 100% var(--line-height) repeat-y;
+      }
+    }
     & #skeu-visit {
       align-self: start;
       margin: 3px 0 7px calc(var(--binding-gutter) + 5px);
@@ -416,7 +437,7 @@
     }
     & #skeu-status { margin: 0; min-height: 0; font: 500 11px/14px "DM Sans", var(--sk-ui-family); color: inherit; }
     & #skeu-status[data-saved] { padding-left: 18px; background: var(--saved-icon) left center no-repeat; }
-    & footer label {
+    & footer > label {
       display: grid; align-items: center;
       min-height: 24px; padding-left: 5px;
       border-left: 1px solid #345c73;
@@ -478,13 +499,31 @@
       background: var(--selected-icon) center no-repeat;
     }
     & #skeu-materials button:is(:hover, :focus-visible) { background-color: #d4edf5; }
+    &:has(#skeu-page[aria-pressed="true"]):has(#skeu-note:enabled) .skeu-bled-option {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 4px 3px; border: 0; border-top: 1px solid #90b4c0;
+      cursor: pointer; font-size: 12px;
+    }
     & :is(button, select):disabled { cursor: default; opacity: .62; }
     & :focus-visible { outline: 2px solid var(--sk-focus, #124e83); outline-offset: -2px; }
   }
 
+  /* Keep a complete drawing, at up to its 289 × 163 design size. */
+  @container (min-height: 80px) {
+    .skeu-blank-paper::before {
+      content: "";
+      display: block;
+      margin-left: calc(var(--binding-gutter) - 2px);
+      width: min(289px, calc(100% - var(--binding-gutter)));
+      height: min(163px, 100%);
+      background: url("chrome://browser/content/skeu/bled.png") left top / contain no-repeat;
+      mix-blend-mode: multiply;
+    }
+  }
+
   @container (max-width: 295px) {
     #skeu-panel .skeu-save-state { grid-column: 1 / -1; }
-    #skeu-panel footer label { grid-column: 2; }
+    #skeu-panel footer > label { grid-column: 2; }
     #skeu-panel .skeu-paper::before { display: none; }
     #skeu-panel .skeu-linked-page { padding-right: 8px; }
   }
