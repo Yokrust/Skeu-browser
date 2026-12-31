@@ -113,7 +113,7 @@
   #skeu-navigation {
     box-sizing: border-box; flex: 0 1 auto; min-height: 0; max-height: 72%;
     overflow: auto; scrollbar-width: thin; width: 100%; padding: 0 16px 8px;
-    font: 500 14px/1.35 var(--sk-ui-family); color: var(--sk-ink);
+    font: 500 14px/20px var(--sk-ui-family); color: var(--sk-ink);
   }
   #vertical-tabs :is(#vertical-tabs-newtab-button, #tabs-newtab-button, #drag-to-pin-promo-card) { display: none !important; }
   .skeu-window-row { display: flex; justify-content: flex-end; align-items: center; height: 50px; }
@@ -124,6 +124,19 @@
   #skeu-fold::before {
     content: ""; width: 20px; height: 20px; background-color: currentColor;
     mask: url("plegar.svg") center / contain no-repeat;
+  }
+  @media (forced-colors: none) {
+    #skeu-history {
+      display: flex; justify-content: center; align-items: center; font-size: 0;
+      &::before {
+        content: ""; width: 14px; height: 4px; background: currentColor;
+        mask: url("mas-recientes.svg") center / contain no-repeat;
+      }
+    }
+    #skeu-new-tab > [aria-hidden] {
+      width: 20px; height: 20px; flex: none; font-size: 0; background: currentColor;
+      mask: url("agregar-pestana.svg") center / contain no-repeat;
+    }
   }
   .skeu-brand { display: flex; height: 54px; gap: 9px; align-items: center; justify-content: center; }
   .skeu-orb {
@@ -141,15 +154,16 @@
     span { display: none; }
   }
   .skeu-site {
-    display: flex; align-items: center; gap: 10px; height: 35px;
-    padding: 0 6px; box-sizing: border-box; border: 1px solid transparent; border-radius: 8px;
+    display: flex; align-items: center; gap: 8px; height: 35px;
+    padding: 0 4px; box-sizing: border-box; border: 1px solid transparent; border-radius: 8px;
     background: transparent; color: inherit; text-decoration: none; font: inherit; cursor: pointer;
-    img { width: 18px; height: 18px; object-fit: contain; }
-    span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    img { width: 20px; height: 20px; flex-shrink: 0; object-fit: contain; }
+    span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   }
   .skeu-recent-heading {
     display: flex; align-items: center; justify-content: space-between;
     border-top: 1px solid var(--sk-border); padding-block-start: 8px;
+    strong { font: 700 16px/22px var(--sk-ui-family); }
   }
   #skeu-recents:not(:empty) { border-bottom: 1px solid var(--sk-border); padding-block-end: 8px; }
   #skeu-navigation :focus-visible { outline: 2px solid var(--sk-focus, var(--sk-accent)); outline-offset: -2px; }
@@ -186,6 +200,12 @@
       border-radius: 12px; box-shadow: inset 0 1px 1px white, inset 0 -1px 1px #e8ffff;
       --urlbar-min-height: 40px;
     }
+    &[skeu-vertical] #nav-bar {
+      #forward-button + #vertical-spacer:has(+ #stop-reload-button) { width: 0; min-width: 0; flex: none; }
+      :is(#unified-extensions-button, #nav-bar-overflow-button) {
+        align-self: center; padding-inline: 2px;
+      }
+    }
     #urlbar:not([open]) > .urlbar-background {
       border: 1px solid var(--sk-border); border-radius: 16px;
       background: linear-gradient(#dceafa, #f9fdff 20%, white 73%, #f3fcff);
@@ -210,6 +230,7 @@
       width: 46px; height: 46px; border-radius: 50%; color: white; border-color: #004d97;
       background: linear-gradient(#e4f7ff, #9ae0ff 10%, #208bff 43%, #0267e9 50%, #003ca1 74%, #006bda 87%, #6cddfe);
     }
+    #nav-bar :is(#back-button, #forward-button, #stop-button, #reload-button, #home-button) { margin-inline: 3.5px; }
     #nav-bar #PanelUI-menu-button { width: 42px; border-radius: 11px; }
     #nav-bar #skeu-toggle {
       width: 136px; height: 40px; border-radius: 12px; gap: 8px; flex: none;
@@ -236,17 +257,32 @@
       --tab-selected-textcolor: var(--sk-ink);
       --tab-selected-textcolor-inactive: var(--sk-ink);
       .tabbrowser-tab .tab-content { color: var(--sk-ink); }
+      #tabbrowser-tabs[expanded] .tab-group-label-container { margin-inline-start: 18px; }
       #tabbrowser-tabs[expanded] .tab-group-label {
-        padding-inline: 47px 5px; max-width: 100%; min-height: 32px; line-height: 32px;
-        text-align: start; font-weight: 700; color: var(--sk-ink);
-        background: url("desplegado.svg") 3px center / 12px auto no-repeat,
-          url("carpeta.svg") 23px center / 19px auto no-repeat;
+        box-sizing: border-box; padding-block: 8px; padding-inline: 53px 5px; max-width: 100%; min-height: 36px;
+        text-align: start; font: 700 14px/20px var(--sk-ui-family); color: var(--sk-ink);
+        background: url("desplegado.svg") 1px center / 15.75px auto no-repeat,
+          url("carpeta.svg") 28px center / 17px auto no-repeat;
         outline-offset: -2px;
+        &:dir(rtl) { background-position: right 1px center, right 28px center; }
       }
       #tabbrowser-tabs[expanded] tab-group[collapsed] .tab-group-label {
-        background-image: url("plegado.svg"), url("carpeta.svg");
+        background-image: url("plegado.svg"), url("carpeta-cerrada.svg");
       }
-      #tabbrowser-tabs[expanded] tab-group > .tabbrowser-tab:not([pinned]) { margin-inline-start: 14px; }
+      #tabbrowser-tabs[expanded] {
+        tab-group > .tabbrowser-tab:not([pinned]) { margin-inline-start: 32px; }
+        .tabbrowser-tab:not([pinned]) {
+          .tab-icon-stack { margin-inline-start: 2px; align-items: center; }
+          .tab-icon-image { width: 20px; height: 20px; }
+        }
+        .tab-label-container { min-width: 0; }
+        .tab-label-container[textoverflow] { mask-image: none; }
+        .tab-label {
+          max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis;
+          font: 500 14px/20px var(--sk-ui-family);
+        }
+        .tabbrowser-tab:is([selected], [visuallyselected]) .tab-label { font-weight: 700; }
+      }
       .tabbrowser-tab:is([selected], [visuallyselected]) .tab-label { color: var(--sk-ink) !important; }
       .tabbrowser-tab:is([selected], [visuallyselected]) .tab-background {
         border: 1px solid var(--sk-border); border-radius: 9px;

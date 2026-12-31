@@ -12,6 +12,13 @@ window.addEventListener("load", async function startNavigation() {
   // Only the launcher creating a new profile requests this one-time placement.
   const initialToolbar = "skeu.navigation.initializeToolbar";
   if (prefs.getBoolPref(initialToolbar, false)) {
+    const overflow = CustomizableUI.AREA_FIXED_OVERFLOW_PANEL;
+    for (const id of ["firefox-view-button", "alltabs-button"]) {
+      if (CustomizableUI.getPlacementOfWidget(id)?.area === CustomizableUI.AREA_NAVBAR &&
+          CustomizableUI.canWidgetMoveToArea(id, overflow)) {
+        CustomizableUI.addWidgetToArea(id, overflow);
+      }
+    }
     for (const id of ["stop-reload-button", "home-button"]) {
       if (!CustomizableUI.getPlacementOfWidget(id)) {
         const address = CustomizableUI.getPlacementOfWidget("urlbar-container");
