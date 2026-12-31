@@ -127,7 +127,7 @@
       value => syncText(note, value, composing()), onPatch);
     return {
       update(widget) {
-        note.dataset.color = widget.settings.color;
+        note.dataset.color = widget.settings.color ?? "cream";
         note.setAttribute("aria-label", widget.settings.title || titles.sticky);
         text.receive(widget.data.text);
       },

@@ -25,7 +25,7 @@ def install(browser):
           const api = window.SkeuHomeWidgets.mount(body, state, patch => patches.push(patch));
           return {body, state, patches, api, find: selector => body.querySelector(selector)};
         };
-        t.sticky = t.card('note1', 'sticky', {color:'cream'}, {text:''});
+        t.sticky = t.card('note1', 'sticky', {}, {text:''});
         t.other = t.card('note2', 'sticky', {color:'sky', title:'Otra nota'}, {text:''});
         t.todo = t.card('list1', 'todo', {}, {items:[]});
         t.list2 = t.card('list2', 'todo', {}, {items:[]});
