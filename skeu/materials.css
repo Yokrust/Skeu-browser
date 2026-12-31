@@ -526,3 +526,400 @@
   border-bottom: 1px solid var(--sk-rules); padding: 9px 0; overflow-wrap: anywhere; }
 #skeu-list small { display: block; margin-top: 4px; }
 #skeu-panel :focus-visible { outline: 2px solid var(--sk-accent); outline-offset: -2px; }
+
+/* The same sections and live controls serve both materials. */
+.skeu-paper, .skeu-writing-area { display: contents; }
+.skeu-blank-paper, #skeu-panel .skeu-bled-option { display: none; }
+.skeu-binding, #skeu-material-trigger, #skeu-material-label { display: none; }
+.skeu-save-state { flex-basis: 100%; }
+#skeu-list button > :is(strong, span) { display: block; }
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-skeu-theme="aero"] #skeu-panel {
+    /* Small local exports from the approved notebook components. Both ESR
+       packaging paths already ship this stylesheet. */
+    --binding-ring: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjM2IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMzYgMTgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJFbmN1YWRlcm5hY2kmIzE5NTsmIzE3OTtuIC8gQW5pbGxhIGRlIGFjZXJvIj4KPGVsbGlwc2UgaWQ9IkJpc2VsIiBjeD0iMjgiIGN5PSI4LjUiIHJ4PSI3IiByeT0iNy41IiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xMzYpIi8+CjxjaXJjbGUgaWQ9IlBlcmZvcmFjaSYjMTk1OyYjMTc5O24iIGN4PSIyOCIgY3k9IjgiIHI9IjYiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8wXzEzNikiLz4KPGcgaWQ9IkFjZXJvIHB1bGlkbyIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZF8wXzEzNikiPgo8cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMjciIGhlaWdodD0iOSIgcng9IjQuNSIgZmlsbD0idXJsKCNwYWludDJfbGluZWFyXzBfMTM2KSIvPgo8L2c+CjxyZWN0IGlkPSJSZWZsZWpvIGN1cnZvIiB4PSIzIiB5PSI0IiB3aWR0aD0iMjciIGhlaWdodD0iOSIgcng9IjQuNSIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzBfMTM2KSIvPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2RfMF8xMzYiIHg9IjAiIHk9IjMiIHdpZHRoPSIzMyIgaGVpZ2h0PSIxNSIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR5PSIyIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEuNSIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjE0MTE3NiAwIDAgMCAwIDAuMTY4NjI3IDAgMCAwIDAgMC4xODgyMzUgMCAwIDAgMC41NSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0iZWZmZWN0MV9kcm9wU2hhZG93XzBfMTM2Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzBfMTM2IiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF8xMzYiIHgxPSIyOCIgeTE9IjEiIHgyPSIyOCIgeTI9IjE2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM4NDdGNzAiLz4KPHN0b3Agb2Zmc2V0PSIwLjc1IiBzdG9wLWNvbG9yPSIjRTREQkMwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0id2hpdGUiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzBfMTM2IiB4MT0iMjgiIHkxPSIyIiB4Mj0iMjgiIHkyPSIxNCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMDgwRDE0Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzQyNDg1MSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Ml9saW5lYXJfMF8xMzYiIHgxPSIxNi41IiB5MT0iNCIgeDI9IjE2LjUiIHkyPSIxMyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNEQ1MjRGIi8+CjxzdG9wIG9mZnNldD0iMC4xMyIgc3RvcC1jb2xvcj0iI0JFQkRCNiIvPgo8c3RvcCBvZmZzZXQ9IjAuMjYiIHN0b3AtY29sb3I9IndoaXRlIi8+CjxzdG9wIG9mZnNldD0iMC40MyIgc3RvcC1jb2xvcj0iI0U4RThFNSIvPgo8c3RvcCBvZmZzZXQ9IjAuNTMiIHN0b3AtY29sb3I9IiM5Njk4OTQiLz4KPHN0b3Agb2Zmc2V0PSIwLjU5IiBzdG9wLWNvbG9yPSIjMjkyQzJFIi8+CjxzdG9wIG9mZnNldD0iMC43IiBzdG9wLWNvbG9yPSIjNTA1OTU3Ii8+CjxzdG9wIG9mZnNldD0iMC44MiIgc3RvcC1jb2xvcj0iI0ZGRkZGQSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1NDU4NUQiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfMTM2IiB4MT0iMyIgeTE9IjguNSIgeDI9IjMwIiB5Mj0iOC41IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMxOTFGMjciIHN0b3Atb3BhY2l0eT0iMC42Ii8+CjxzdG9wIG9mZnNldD0iMC4xNCIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMC4xIi8+CjxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwLjE1Ii8+CjxzdG9wIG9mZnNldD0iMC44NSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNjBCMTAiIHN0b3Atb3BhY2l0eT0iMC43Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==");
+    --book-open: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE4LjY2NjciIGhlaWdodD0iMTciIHZpZXdCb3g9IjAgMCAxOC42NjY3IDE3IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0iSWNvbiIgZD0iTTkuMzMzMzMgNC4zMzMzM0M5LjMzMzMzIDMuNDQ5MjggOC45ODIxNCAyLjYwMTQzIDguMzU3MDIgMS45NzYzMUM3LjczMTkgMS4zNTExOSA2Ljg4NDA1IDEgNiAxSDFWMTMuNUg2LjgzMzMzQzcuNDk2MzcgMTMuNSA4LjEzMjI2IDEzLjc2MzQgOC42MDExIDE0LjIzMjJDOS4wNjk5NCAxNC43MDExIDkuMzMzMzMgMTUuMzM3IDkuMzMzMzMgMTZNOS4zMzMzMyA0LjMzMzMzVjE2TTkuMzMzMzMgNC4zMzMzM0M5LjMzMzMzIDMuNDQ5MjggOS42ODQ1MiAyLjYwMTQzIDEwLjMwOTYgMS45NzYzMUMxMC45MzQ4IDEuMzUxMTkgMTEuNzgyNiAxIDEyLjY2NjcgMUgxNy42NjY3VjEzLjVIMTEuODMzM0MxMS4xNzAzIDEzLjUgMTAuNTM0NCAxMy43NjM0IDEwLjA2NTYgMTQuMjMyMkM5LjU5NjczIDE0LjcwMTEgOS4zMzMzMyAxNS4zMzcgOS4zMzMzMyAxNiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPC9zdmc+Cg==");
+    --page-fold: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjY3IiBoZWlnaHQ9IjU0LjAyNTIiIHZpZXdCb3g9IjAgMCA2NyA1NC4wMjUyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBpZD0iRXNxdWluYSBkb2JsYWRhIiBmaWx0ZXI9InVybCgjZmlsdGVyMF9kZF8wXzE5MSkiPgo8cGF0aCBpZD0iQ29udG9ybm8iIGQ9Ik0zIDQ3QzMxIDQ1IDE4IDE1IDQzIDEyQzUxIDEwLjY2NjcgNTcuMzMzMyA3LjY2NjY3IDYyIDNDNTggMTkgMzcgNDggMyA0N1oiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzE5MSkiLz4KPC9nPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9kZF8wXzE5MSIgeD0iMCIgeT0iMCIgd2lkdGg9IjY3IiBoZWlnaHQ9IjU0LjAyNTIiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQ29sb3JNYXRyaXggaW49IlNvdXJjZUFscGhhIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiIHJlc3VsdD0iaGFyZEFscGhhIi8+CjxmZU9mZnNldCBkeD0iMSIgZHk9IjMiLz4KPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMiIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjM1Njg2MyAwIDAgMCAwIDAuMzgwMzkyIDAgMCAwIDAgMC4yMzEzNzMgMCAwIDAgMC40OSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0iZWZmZWN0MV9kcm9wU2hhZG93XzBfMTkxIi8+CjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIiByZXN1bHQ9ImhhcmRBbHBoYSIvPgo8ZmVPZmZzZXQgZHk9Ii0xIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiLz4KPGZlQ29sb3JNYXRyaXggdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMC42MjM1MjkgMCAwIDAgMCAwLjU1Njg2MyAwIDAgMCAwIDAuMzU2ODYzIDAgMCAwIDAuMjQgMCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzBfMTkxIiByZXN1bHQ9ImVmZmVjdDJfZHJvcFNoYWRvd18wXzE5MSIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDJfZHJvcFNoYWRvd18wXzE5MSIgcmVzdWx0PSJzaGFwZSIvPgo8L2ZpbHRlcj4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzBfMTkxIiB4MT0iMzIuNSIgeTE9IjMiIHgyPSIzMi41IiB5Mj0iNDcuMDI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRjNGMERCIi8+CjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjRkZGREY2Ii8+CjxzdG9wIG9mZnNldD0iMC42OSIgc3RvcC1jb2xvcj0iI0U0REJCOCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCOEFBODQiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K");
+    --satin-ribbon: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjMwIiBoZWlnaHQ9Ijc1IiB2aWV3Qm94PSIwIDAgMzAgNzUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJNYXJjYXAmIzE5NTsmIzE2MTtnaW5hcyBkZSBzYXQmIzE5NTsmIzE2OTtuIiBmaWx0ZXI9InVybCgjZmlsdGVyMF9kXzBfMTgxKSI+CjxwYXRoIGlkPSJDb250b3JubyIgZD0iTTIgMUgyNlY3MEwxNCA1NEwyIDcwVjFaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMF8xODEpIi8+CjwvZz4KPGRlZnM+CjxmaWx0ZXIgaWQ9ImZpbHRlcjBfZF8wXzE4MSIgeD0iMCIgeT0iMCIgd2lkdGg9IjMwIiBoZWlnaHQ9Ijc1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgdHlwZT0ibWF0cml4IiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIiByZXN1bHQ9ImhhcmRBbHBoYSIvPgo8ZmVPZmZzZXQgZHg9IjEiIGR5PSIyIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEuNSIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjM3MjU0OSAwIDAgMCAwIDAuNDI3NDUxIDAgMCAwIDAgMC4xMjU0OSAwIDAgMCAwLjQ5IDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF8xODEiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfMF8xODEiIHJlc3VsdD0ic2hhcGUiLz4KPC9maWx0ZXI+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8wXzE4MSIgeDE9IjIiIHkxPSIzNS41IiB4Mj0iMjYiIHkyPSIzNS41IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM2NjkxMDAiLz4KPHN0b3Agb2Zmc2V0PSIwLjA4IiBzdG9wLWNvbG9yPSIjRERGQTY0Ii8+CjxzdG9wIG9mZnNldD0iMC4xNSIgc3RvcC1jb2xvcj0iI0M1RUExQyIvPgo8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI0JFRTYwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiNBNENDMDUiLz4KPHN0b3Agb2Zmc2V0PSIwLjk2IiBzdG9wLWNvbG9yPSIjRDlFRDQ5Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY3OEIwNCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=");
+    --link-icon: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJWJiMxOTU7JiMxNzM7bmN1bG8iIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8wXzE3NykiPgo8cGF0aCBpZD0iSWNvbiIgZD0iTTYuNjY2NjcgOC42NjY2N0M2Ljk1Mjk3IDkuMDQ5NDIgNy4zMTgyNCA5LjM2NjEyIDcuNzM3NyA5LjU5NTI5QzguMTU3MTYgOS44MjQ0NiA4LjYyMSA5Ljk2MDc0IDkuMDk3NzcgOS45OTQ4OUM5LjU3NDUzIDEwLjAyOSAxMC4wNTMxIDkuOTYwMjQgMTAuNTAwOSA5Ljc5MzE5QzEwLjk0ODcgOS42MjYxMyAxMS4zNTU0IDkuMzY0NzEgMTEuNjkzMyA5LjAyNjY3TDEzLjY5MzMgNy4wMjY2N0MxNC4zMDA1IDYuMzk3OTkgMTQuNjM2NSA1LjU1NTk5IDE0LjYyODkgNC42ODJDMTQuNjIxMyAzLjgwODAxIDE0LjI3MDggMi45NzE5NyAxMy42NTI3IDIuMzUzOTRDMTMuMDM0NyAxLjczNTkxIDEyLjE5ODcgMS4zODUzNSAxMS4zMjQ3IDEuMzc3NzVDMTAuNDUwNyAxLjM3MDE2IDkuNjA4NjcgMS43MDYxNCA4Ljk4IDIuMzEzMzNMNy44MzMzMyAzLjQ1MzMzTTkuMzMzMzMgNy4zMzMzM0M5LjA0NzAzIDYuOTUwNTggOC42ODE3NiA2LjYzMzg4IDguMjYyMyA2LjQwNDcxQzcuODQyODQgNi4xNzU1NCA3LjM3ODk5IDYuMDM5MjYgNi45MDIyMyA2LjAwNTExQzYuNDI1NDcgNS45NzA5NyA1Ljk0Njk0IDYuMDM5NzYgNS40OTkxIDYuMjA2ODFDNS4wNTEyNiA2LjM3Mzg3IDQuNjQ0NTkgNi42MzUyOSA0LjMwNjY3IDYuOTczMzNMMi4zMDY2NyA4Ljk3MzMzQzEuNjk5NDcgOS42MDIwMSAxLjM2MzQ5IDEwLjQ0NCAxLjM3MTA5IDExLjMxOEMxLjM3ODY4IDEyLjE5MiAxLjcyOTI0IDEzLjAyOCAyLjM0NzI3IDEzLjY0NjFDMi45NjUzIDE0LjI2NDEgMy44MDEzNCAxNC42MTQ3IDQuNjc1MzMgMTQuNjIyMkM1LjU0OTMyIDE0LjYyOTggNi4zOTEzMyAxNC4yOTM5IDcuMDIgMTMuNjg2N0w4LjE2IDEyLjU0NjciIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzM0NUM3MyIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfMTc3Ij4KPHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=");
+    --open-icon: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBYnJpciI+CjxwYXRoIGlkPSJJY29uIiBkPSJNNiAxMkwxMCA4TDYgNCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMTAzOTU0Ii8+CjwvZz4KPC9zdmc+Cg==");
+    --saved-icon: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJWZXJpZmljYWRvIj4KPHBhdGggaWQ9Ikljb24iIGQ9Ik0xMy4zMzMzIDRMNiAxMS4zMzMzTDIuNjY2NjcgOCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMzA4ODAyIi8+CjwvZz4KPC9zdmc+Cg==");
+    --select-icon: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJEZXNwbGVnYXIiPgo8cGF0aCBpZD0iSWNvbiIgZD0iTTQgNkw4IDEwTDEyIDYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzEwMzk1NCIvPgo8L2c+Cjwvc3ZnPgo=");
+    --selected-icon: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJTZWxlY2Npb25hZG8gJiMxOTQ7JiMxODM7IEFlcm8iPgo8cGF0aCBpZD0iSWNvbiIgZD0iTTEzLjMzMzMgNEw2IDExLjMzMzNMMi42NjY2NyA4IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMxRTFFMUUiLz4KPC9nPgo8L3N2Zz4K");
+    --line-height: max(31px, var(--sk-leading, 31px));
+    --pencil: var(--sk-note-ink, #2046a2);
+    --handwriting: var(--sk-note-family, "Caveat", "Brush Script MT", "Segoe Print", cursive);
+    --letterpress: "Lora", Baskerville, var(--sk-page-family, Georgia, serif);
+    --binding-gutter: 41px;
+    --paper-lines: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line-height) - 1px),
+                             var(--sk-rule-ink, #b5cfe8) calc(var(--line-height) - 1px) var(--line-height));
+
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    width: var(--sk-panel-width, 354px);
+    max-width: 45vw;
+    padding: 0 5px 4px 9px;
+    border: 1px solid #558a95;
+    border-radius: 11px;
+    background: linear-gradient(#ffffff21, #0b908c17 25%, #003e4854), var(--sk-cover, #197e86);
+    box-shadow: inset 0 1px 2px #d6fffc, 0 1px 3px #0531432b;
+    color: #103954;
+    font-family: "DM Sans", var(--sk-ui-family);
+
+    &::before, &::after, & .skeu-binding, & .skeu-paper::before, & .skeu-paper::after {
+      position: absolute;
+      pointer-events: none;
+      content: "";
+    }
+    &::before {
+      z-index: -2;
+      inset: 3px 3px 3px 9px;
+      border-radius: 9px;
+      border: 1px solid #77a9ab;
+      background: linear-gradient(122deg, #ffffff70, transparent 38%) top / 100% 125px no-repeat,
+        linear-gradient(#d1f1f0, #a6d8d9 8%, #83bdc1 22%, #6aabb1 82%, #9fcecf);
+      box-shadow: inset 0 -2px 3px #0039408f, inset 0 2px 2px #ffffffe6;
+    }
+    &::after {
+      z-index: -1;
+      inset: 0 auto 0 0;
+      width: 12px;
+      border-radius: 9px 0 0 9px;
+      background: linear-gradient(90deg, #386370, #6199a1 15%, #487b84 48%, #46747b 72%, #99cac7);
+    }
+    & .skeu-binding {
+      display: block;
+      z-index: 3;
+      inset: 22px auto 63px -3px;
+      width: 36px;
+      /* Space the twelve rings across the binding without stretching the steel. */
+      background: var(--binding-ring) left 0.000% no-repeat,
+                  var(--binding-ring) left 9.091% no-repeat,
+                  var(--binding-ring) left 18.182% no-repeat,
+                  var(--binding-ring) left 27.273% no-repeat,
+                  var(--binding-ring) left 36.364% no-repeat,
+                  var(--binding-ring) left 45.455% no-repeat,
+                  var(--binding-ring) left 54.545% no-repeat,
+                  var(--binding-ring) left 63.636% no-repeat,
+                  var(--binding-ring) left 72.727% no-repeat,
+                  var(--binding-ring) left 81.818% no-repeat,
+                  var(--binding-ring) left 90.909% no-repeat,
+                  var(--binding-ring) left 100.000% no-repeat;
+      background-size: 30px 15px;
+      opacity: .78;
+    }
+    & .skeu-binding::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -18px auto -59px 6px;
+      width: 4px;
+      border: 1px dashed #bdffff69;
+      border-radius: 2px;
+    }
+    & header {
+      flex: none;
+      min-height: 64px;
+      padding: 8px 9px 7px 30px;
+      gap: 9px;
+      border: 0;
+      background: none;
+    }
+    & .skeu-spine {
+      flex: none;
+      position: relative;
+      width: 34px; height: 38px;
+      transform: scale(.78); transform-origin: center;
+      border: 0; border-radius: 0; box-shadow: none;
+      background: none;
+    }
+    & .skeu-spine::before {
+      content: "";
+      position: absolute;
+      left: 5px; top: 1px; width: 31px; height: 29px;
+      border: 1px solid #377909; border-radius: 4px;
+      background: var(--book-open) 8px 5px no-repeat,
+        linear-gradient(to right, transparent 4px, #326a0ba6 4px 5px, transparent 5px),
+        linear-gradient(#a6f511, #65c900 43%, #47b100 53%, #217501);
+      box-shadow: inset 0 1px 1px #ffffffe6, 0 2px #f4edbc, 0 5px #287704, 0 6px 3px #042b0e63;
+    }
+    & .skeu-spine::after {
+      content: "";
+      position: absolute;
+      left: 2px; top: 6px; width: 7px; height: 22px;
+      background: repeating-linear-gradient(#747675, white 1px, #6f828e 2.5px, #162a2a 4px, transparent 4px 6px);
+    }
+    & h1 {
+      font: 700 21px/28px var(--letterpress);
+      letter-spacing: normal;
+      overflow-wrap: anywhere;
+    }
+    & #skeu-close {
+      flex: none;
+      width: 32px; height: 32px;
+      border: 1px solid transparent; border-radius: 6px;
+      font: 24px/1 var(--sk-ui-family);
+    }
+    & #skeu-close:hover { border-color: #358f98; background: #ffffff70; }
+    & #skeu-close:active { background: #ffffff35; }
+    & nav {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      margin: 0 16px -2px 26px;
+      padding: 0;
+      border: 0;
+      gap: 5px;
+    }
+    & nav button {
+      position: relative;
+      flex: 1; min-width: 0; min-height: 43px;
+      padding: 6px 3px;
+      border: 1px solid #7faaa9; border-radius: 11px 11px 0 0;
+      background: linear-gradient(#d3eeea, #abd4d1);
+      box-shadow: inset 0 2px 2px #ffffffe6, 0 -1px 2px #03596647;
+      color: #164144;
+      font: 700 16px/22px var(--letterpress);
+    }
+    & nav button:hover { background: linear-gradient(#dbfff7, #9ddbd0); }
+    & nav button[aria-pressed="true"] {
+      border-color: #bbc1ac; border-bottom-color: #fffcf2;
+      background: linear-gradient(#fffffa, #fffcf2);
+      color: #162b2e;
+    }
+    & .skeu-paper {
+      position: relative;
+      display: flex; flex-direction: column; flex: 1;
+      min-height: 150px;
+      margin: 0 1px 4px 3px;
+      border: 1px solid #a19d808f;
+      border-radius: 7px 7px 25px 7px;
+      background:
+        var(--sk-paper-margin, linear-gradient(to right, transparent 33px, var(--sk-margin-color, #f49892) 33px 34px, transparent 34px 36px,
+                        var(--sk-margin-color, #f49892) 36px 37px, transparent 37px)),
+        var(--sk-paper-fill, linear-gradient(90deg, #f8f5e5, #edead9 2.2%, #fffcf2 8%, #fffdf6 82%, #f9f6ec 98%, #eee9d8));
+      box-shadow: inset 0 1px 1px #ffffffe6, 0 2px #c7bfb0, 0 4px #fffce0, 0 5px #b3aa95, 0 6px 4px #1f423a7a;
+    }
+    & .skeu-paper::before {
+      z-index: 1;
+      top: -1px; right: 12px;
+      width: 22px; height: 55px;
+      background: var(--satin-ribbon) center / contain no-repeat;
+      opacity: .84;
+    }
+    & .skeu-paper::after {
+      bottom: -6px; right: -5px;
+      width: 67px; height: 55px;
+      background: var(--page-fold) no-repeat;
+    }
+    & :is(#skeu-sheet, #skeu-catalog) {
+      display: flex; flex-direction: column;
+      min-height: 0; padding: 0;
+      border-radius: inherit; overflow: clip;
+    }
+    & .skeu-linked-page, & #skeu-index-title {
+      flex: none;
+      min-height: 59px;
+      border-bottom: 1px solid var(--sk-rule-ink, #c5daec);
+    }
+    & .skeu-linked-page {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 7px 45px 6px calc(var(--binding-gutter) + 30px);
+      background: var(--link-icon) calc(var(--binding-gutter) + 5px) center no-repeat;
+    }
+    & #skeu-source {
+      font: 700 14px/20px "DM Sans", var(--sk-ui-family);
+    }
+    & #skeu-address, & #skeu-list small {
+      margin: 0;
+      color: #345c73;
+      font: 500 12px/16px "DM Sans", var(--sk-ui-family);
+    }
+    & #skeu-address { max-height: 48px; scrollbar-width: thin; }
+    & #skeu-note {
+      appearance: none;
+      min-height: 50px; min-width: 0;
+      padding: 4px 11px 42px calc(var(--binding-gutter) + 9px);
+      border: 0; border-radius: 0; box-shadow: none;
+      color: var(--pencil);
+      font: 400 23px/var(--line-height) var(--handwriting);
+      background: var(--paper-lines) 0 var(--rule-offset, 0px) / 100% var(--line-height) repeat-y;
+      scrollbar-width: thin;
+    }
+    /* When the user chooses the drawing, let the native editor size itself
+       to the actual wrapped lines. It gets the entire viewport for long notes.
+       Only the remaining paper can contain the illustration. */
+    &[data-bled]:has(#skeu-page[aria-pressed="true"]) .skeu-writing-area:has(#skeu-note:enabled:not(:placeholder-shown)) {
+      display: flex; flex-direction: column;
+      flex: 1; min-height: 0;
+      & #skeu-note {
+        field-sizing: content;
+        flex: 0 1 auto;
+        min-height: 0; max-height: 100%;
+        padding-bottom: 15px;
+      }
+      & .skeu-blank-paper {
+        display: block; flex: 1 1 0px;
+        min-height: 0; container-type: size;
+        overflow: clip; cursor: text;
+        /* The editor above adds 4px and 15px of padding to its ruled lines. */
+        background: var(--paper-lines) 0 -19px / 100% var(--line-height) repeat-y;
+      }
+    }
+    & #skeu-visit {
+      align-self: start;
+      margin: 3px 0 7px calc(var(--binding-gutter) + 5px);
+    }
+    & #skeu-catalog {
+      background: var(--paper-lines) 0 59px / 100% calc(100% - 59px) no-repeat;
+    }
+    & #skeu-index-title {
+      display: flex; align-items: center;
+      padding: 6px 44px 6px calc(var(--binding-gutter) + 8px);
+      font: 700 18px/23px var(--letterpress);
+    }
+    & #skeu-list {
+      min-height: 0; overflow: auto; scrollbar-width: thin;
+      padding: 10px 10px 36px var(--binding-gutter);
+    }
+    & #skeu-list:empty { display: none; }
+    & #skeu-list button {
+      display: grid; align-content: center;
+      min-height: 83px;
+      margin-bottom: 10px; padding: 6px 28px 6px 10px;
+      border: 1px solid transparent; border-radius: 9px;
+      background: var(--open-icon) right 9px center no-repeat, #fffdf6c9;
+    }
+    & #skeu-list button:is(:hover, :focus-visible) {
+      border-color: #77c3d1;
+      background-color: #cef2f5e6;
+      box-shadow: inset 0 1px 2px white;
+    }
+    & #skeu-list button:active { background-color: #ace1e4; }
+    & #skeu-list strong { font-weight: 700; font-size: 14px; line-height: 20px; }
+    & #skeu-list span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--pencil); font: 400 23px/31px var(--handwriting); }
+    & #skeu-empty { margin: 10px 14px 0 calc(var(--binding-gutter) + 8px); }
+    & footer {
+      min-height: 48px; flex: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center; gap: 4px;
+      padding: 4px 6px 4px 3px;
+      border: 1px solid #ffffffdb; border-radius: 6px;
+      background: linear-gradient(#fefcf4, #ecefea);
+      box-shadow: 0 2px 2px #11475e73;
+      font-size: 11px;
+    }
+    & #skeu-status { margin: 0; min-height: 0; font: 500 11px/14px "DM Sans", var(--sk-ui-family); color: inherit; }
+    & #skeu-status[data-saved] { padding-left: 18px; background: var(--saved-icon) left center no-repeat; }
+    & footer > label {
+      display: grid; align-items: center;
+      min-height: 24px; padding-left: 5px;
+      border-left: 1px solid #345c73;
+    }
+    & :is(#skeu-material-trigger, #skeu-visit, #skeu-retry) {
+      border: 1px solid #95aaac; border-radius: 5px;
+      background: linear-gradient(white, #edf6f9 48%, #d9e6eb 52%, #f8fdff);
+      box-shadow: inset 0 1px 1px #ffffffe6, 0 1px 1px #35576140;
+    }
+    & :is(#skeu-theme, label[for="skeu-theme"]) { display: none; }
+    & #skeu-material-label { display: grid; }
+    & #skeu-material-trigger {
+      display: block;
+      width: 95px; max-width: 100%; min-height: 26px;
+      padding: 2px 18px 2px 4px;
+      background-image: var(--select-icon), linear-gradient(white, #edf6f9 48%, #d9e6eb 52%, #f8fdff);
+      background-position: right 2px center, center;
+      background-repeat: no-repeat;
+      white-space: nowrap;
+      text-align: start;
+      font: 600 11px/16px "DM Sans", var(--sk-ui-family);
+    }
+    & #skeu-materials:popover-open {
+      position: fixed; inset: auto;
+      display: grid; gap: 2px;
+      width: min(196px, calc(100vw - 8px));
+      max-height: 70vh; overflow: auto;
+      margin: 0; padding: 6px 7px;
+      border: 1px solid #90b4c0; border-radius: 10px;
+      background: linear-gradient(#fbffff, #eaf3f8);
+      box-shadow: 0 1px 2px #17334633, 0 5px 12px #14354b45;
+      color: #103954;
+    }
+    & #skeu-material-title {
+      padding: 6px 8px;
+      border-bottom: 1px solid #345c73;
+      color: #345c73;
+      font: 700 12px/16px "DM Sans", var(--sk-ui-family);
+    }
+    & #skeu-materials button {
+      display: flex; align-items: center; gap: 8px; min-height: 32px;
+      padding: 3px 7px;
+      border: 1px solid transparent; border-radius: 4px;
+      background: transparent; color: inherit; text-align: start;
+      font: 600 13px/18px "DM Sans", var(--sk-ui-family);
+    }
+    & #skeu-materials button::before {
+      content: "";
+      width: 16px; height: 16px;
+      border: 1px solid #08777c; border-radius: 5px;
+      background: linear-gradient(#91f8ff, #16cada 42%, #00abba 55%, #16808c);
+      box-shadow: inset 0 1px #ffffffa6, 0 1px 2px #17334644;
+    }
+    & #skeu-materials [data-material="metro"]::before {
+      border-radius: 0; background: #3da69e; box-shadow: none;
+    }
+    & #skeu-materials button[aria-pressed="true"]::after {
+      content: ""; width: 16px; height: 16px; margin-left: auto;
+      background: var(--selected-icon) center no-repeat;
+    }
+    & #skeu-materials button:is(:hover, :focus-visible) { background-color: #d4edf5; }
+    &:has(#skeu-page[aria-pressed="true"]):has(#skeu-note:enabled) .skeu-bled-option {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 4px 3px; border: 0; border-top: 1px solid #90b4c0;
+      cursor: pointer; font-size: 12px;
+    }
+    & :is(button, select):disabled { cursor: default; opacity: .62; }
+    & :focus-visible { outline: 2px solid var(--sk-focus, #124e83); outline-offset: -2px; }
+  }
+
+  /* Keep a complete drawing, at up to its 289 × 163 design size. */
+  @container (min-height: 80px) {
+    .skeu-blank-paper::before {
+      content: "";
+      display: block;
+      margin-left: calc(var(--binding-gutter) - 2px);
+      width: min(289px, calc(100% - var(--binding-gutter)));
+      height: min(163px, 100%);
+      background: url("chrome://browser/content/skeu/bled.png") left top / contain no-repeat;
+      mix-blend-mode: multiply;
+      opacity: .74;
+    }
+  }
+
+  @container (max-width: 295px) {
+    #skeu-panel .skeu-save-state { grid-column: 1 / -1; }
+    #skeu-panel footer > label { grid-column: 2; }
+    #skeu-panel .skeu-paper::before { display: none; }
+    #skeu-panel .skeu-linked-page { padding-right: 8px; }
+  }
+}
+
+/* On macOS, Increased Contrast can be active without forced colors. */
+@media (prefers-contrast: more) and (forced-colors: none) {
+  :root[data-skeu-theme="aero"] #skeu-panel {
+    --sk-ink: CanvasText;
+    --sk-muted: CanvasText;
+    --sk-accent: Highlight;
+    --sk-border: ButtonText;
+    --sk-paper: Canvas;
+    --sk-tab: ButtonFace;
+    --sk-frame: Canvas;
+    --sk-ruling: none;
+    --sk-margin: none;
+    --sk-bevel: none;
+  }
+  #skeu-panel nav button[aria-pressed="true"] { text-decoration: underline; }
+}

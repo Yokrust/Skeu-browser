@@ -1,4 +1,5 @@
 <html:aside id="skeu-panel" aria-labelledby="skeu-title" hidden="hidden">
+  <html:div class="skeu-binding" aria-hidden="true"></html:div>
   <html:header>
     <html:div class="skeu-spine" aria-hidden="true"></html:div>
     <html:h1 id="skeu-title">Mi cuaderno</html:h1>
@@ -8,19 +9,39 @@
     <html:button id="skeu-page" type="button" aria-pressed="true">Al margen</html:button>
     <html:button id="skeu-index" type="button" aria-pressed="false">Índice</html:button>
   </html:nav>
-  <html:section id="skeu-sheet" aria-labelledby="skeu-source">
-    <html:h2 id="skeu-source" tabindex="-1">Esta pestaña</html:h2>
-    <html:p id="skeu-address" dir="auto"></html:p>
-    <html:textarea id="skeu-note" aria-label="Nota de la página" placeholder="Escribe al margen…" disabled="disabled" dir="auto"></html:textarea>
-    <html:button type="button" id="skeu-visit" hidden="hidden">Abrir página</html:button>
-  </html:section>
-  <html:section id="skeu-catalog" aria-label="Notas guardadas" hidden="hidden">
-    <html:ul id="skeu-list"></html:ul>
-    <html:p id="skeu-empty">Tus páginas con notas aparecerán aquí.</html:p>
-  </html:section>
-  <html:p id="skeu-status" role="status"></html:p>
-  <html:button type="button" id="skeu-retry" hidden="hidden">Reintentar guardado</html:button>
-  <html:footer><html:label for="skeu-theme">Material</html:label>
-    <html:select id="skeu-theme"><html:option value="aero">Frutiger Aero</html:option><html:option value="metro">Frutiger Metro</html:option></html:select>
+  <html:div class="skeu-paper">
+    <html:section id="skeu-sheet" aria-labelledby="skeu-source">
+      <html:div class="skeu-linked-page">
+        <html:h2 id="skeu-source" tabindex="-1">Esta pestaña</html:h2>
+        <html:p id="skeu-address" dir="auto"></html:p>
+      </html:div>
+      <html:div class="skeu-writing-area">
+        <html:textarea id="skeu-note" aria-label="Nota de la página" placeholder="Escribe al margen…" disabled="disabled" dir="auto"></html:textarea>
+        <html:label class="skeu-blank-paper" for="skeu-note" aria-hidden="true"></html:label>
+      </html:div>
+      <html:button type="button" id="skeu-visit" hidden="hidden">Abrir página</html:button>
+    </html:section>
+    <html:section id="skeu-catalog" aria-labelledby="skeu-index-title" hidden="hidden">
+      <html:h2 id="skeu-index-title">Notas guardadas</html:h2>
+      <html:ul id="skeu-list"></html:ul>
+      <html:p id="skeu-empty">Tus páginas con notas aparecerán aquí.</html:p>
+    </html:section>
+  </html:div>
+  <html:footer>
+    <html:div class="skeu-save-state">
+      <html:p id="skeu-status" role="status"></html:p>
+      <html:button type="button" id="skeu-retry" hidden="hidden">Reintentar guardado</html:button>
+    </html:div>
+    <html:label for="skeu-theme">Material</html:label>
+    <html:label id="skeu-material-label" for="skeu-material-trigger">Material</html:label>
+    <html:select id="skeu-theme"><html:optgroup label="Material del cuaderno">
+      <html:option value="aero">Frutiger Aero</html:option><html:option value="metro">Frutiger Metro</html:option>
+    </html:optgroup></html:select>
+    <html:button id="skeu-material-trigger" type="button" popovertarget="skeu-materials"
+                 aria-haspopup="dialog" aria-labelledby="skeu-material-label skeu-material-trigger">Frutiger Aero</html:button>
+    <html:div id="skeu-materials" popover="auto" role="dialog" aria-labelledby="skeu-material-title">
+      <html:h2 id="skeu-material-title">Material del cuaderno</html:h2>
+      <html:label class="skeu-bled-option"><html:input type="checkbox" id="skeu-bled-toggle"/>Dibujo del lago de Bled</html:label>
+    </html:div>
   </html:footer>
 </html:aside>
