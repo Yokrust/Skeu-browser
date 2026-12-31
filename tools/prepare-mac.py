@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import zipfile
 
-from overlay import ASSETS, PIN, notebook_panel, toolbar, window_head
+from overlay import ASSETS, PIN, WINDOW_RESOURCES, notebook_panel, toolbar, window_head
 
 
 def read_omni(path):
@@ -51,7 +51,7 @@ def prepare(bundle, output):
             elif name.endswith("/branding/brand.ftl"):
                 data = (ASSETS / "brand.ftl").read_bytes()
             write_resource(patched, name, data)
-        for name in ["materials.css", "window.js"]:
+        for name in WINDOW_RESOURCES:
             write_resource(patched, folder + "skeu/" + name, (ASSETS / name).read_bytes())
         write_resource(patched, "modules/SkeuNotebook.sys.mjs", (ASSETS / "SkeuNotebook.sys.mjs").read_bytes())
     os.replace(output / "omni.ja.tmp", output / "omni.ja")
