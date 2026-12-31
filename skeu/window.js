@@ -10,6 +10,9 @@ window.addEventListener("load", function startNotebook() {
   const openPref = "skeu.notebook.open";
   const note = element("note");
   const list = element("list");
+  const material = element("theme");
+  const trigger = element("material-trigger");
+  const materials = element("materials");
   let book;
   let key;
   let generation = 0;
@@ -18,13 +21,44 @@ window.addEventListener("load", function startNotebook() {
   let pinned = null;
 
   function applyTheme() {
+    const restoreFocus = [material, trigger].includes(document.activeElement) || materials.contains(document.activeElement);
     const theme = Services.prefs.getStringPref(themePref, "aero") === "metro" ? "metro" : "aero";
+    materials.hidePopover();
     document.documentElement.dataset.skeuTheme = theme;
-    element("theme").value = theme;
+    material.value = theme;
+    trigger.textContent = material.selectedOptions[0].textContent;
+    if (restoreFocus) (trigger.getClientRects().length ? trigger : material).focus();
   }
 
-  function status(message) {
-    element("status").textContent = message;
+  // The select owns the available values and the v0.2 change event in both materials.
+  for (const option of material.options) {
+    const choice = document.createElementNS(material.namespaceURI, "button");
+    choice.type = "button";
+    choice.dataset.material = option.value;
+    choice.textContent = option.textContent;
+    choice.addEventListener("click", () => {
+      materials.hidePopover();
+      material.value = option.value;
+      material.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    materials.append(choice);
+  }
+  materials.addEventListener("beforetoggle", event => {
+    if (event.newState !== "open") return;
+    const bounds = trigger.getBoundingClientRect();
+    materials.style.right = Math.max(4, window.innerWidth - bounds.right) + "px";
+    materials.style.bottom = window.innerHeight - bounds.top + 4 + "px";
+    for (const choice of materials.querySelectorAll("button")) {
+      const selected = choice.dataset.material === material.value;
+      choice.setAttribute("aria-pressed", String(selected));
+      choice.autofocus = selected;
+    }
+  });
+
+  function status(message, saved = false) {
+    const label = element("status");
+    label.textContent = message;
+    label.toggleAttribute("data-saved", saved);
   }
 
   function showView(name, url = null) {
@@ -54,11 +88,15 @@ window.addEventListener("load", function startNotebook() {
     for (const item of notes) {
       const li = document.createElementNS("http://www.w3.org/1999/xhtml", "li");
       const button = document.createElementNS(li.namespaceURI, "button");
+      const title = document.createElementNS(li.namespaceURI, "strong");
+      const preview = document.createElementNS(li.namespaceURI, "span");
       const address = document.createElementNS(li.namespaceURI, "small");
+      const lines = item.excerpt.trim().split(/\n+/);
+      title.textContent = lines.length > 1 ? lines.shift() : URL.parse(item.url)?.hostname;
+      preview.textContent = lines.join(" ");
       button.type = "button";
-      button.textContent = item.excerpt;
       address.textContent = item.url;
-      button.append(address);
+      button.append(title, address, preview);
       button.dataset.url = item.url;
       button.addEventListener("click", () => showView("index", item.url));
       if (focused?.dataset.url === item.url) nextFocus = button;
@@ -67,6 +105,7 @@ window.addEventListener("load", function startNotebook() {
     }
     list.replaceChildren(entries);
     element("empty").hidden = notes.length > 0;
+    if (notes.length) status(notes.length === 1 ? "1 nota guardada" : `${notes.length} notas guardadas`, true);
     if (focused) nextFocus.focus();
   }
 
@@ -106,6 +145,7 @@ window.addEventListener("load", function startNotebook() {
   }
 
   function setOpen(open) {
+    if (!open) materials.hidePopover();
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     render();
@@ -137,7 +177,7 @@ window.addEventListener("load", function startNotebook() {
   const onSaved = (_subject, _topic, url) => {
     if (key === url) {
       element("retry").hidden = true;
-      status(note.value ? "Guardada en este dispositivo" : "Nota eliminada");
+      status(note.value ? "Guardada en este dispositivo" : "Nota eliminada", !!note.value);
     }
     if (!panel.hidden && view === "index" && !pinned) render();
   };
@@ -149,6 +189,10 @@ window.addEventListener("load", function startNotebook() {
   };
 
   note.addEventListener("input", () => { if (key) book.edit(key, note.value); });
+  // ESR scrolls the anonymous editor independently of the textarea background.
+  note.addEventListener("scroll", () => {
+    note.style.setProperty("--rule-offset", `${-note.scrollTop}px`);
+  }, { passive: true });
   element("retry").addEventListener("click", () => book.flush().catch(console.error));
   element("visit").addEventListener("click", () => {
     if (!key) return;
@@ -172,7 +216,7 @@ window.addEventListener("load", function startNotebook() {
   });
   element("close").addEventListener("click", () => showPanel(false));
   panel.addEventListener("keydown", event => {
-    if (!plainKey(event, "Escape")) return;
+    if (!plainKey(event, "Escape") || materials.matches(":popover-open")) return;
     event.preventDefault();
     event.stopPropagation();
     showPanel(false);
