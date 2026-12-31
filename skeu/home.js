@@ -48,7 +48,8 @@ window.addEventListener("load", async function startHome() {
     form.append(query, submit);
 
     const list = element("div", "home-widgets");
-    const customize = button("Personalizar", () => edit(true), "home-customize");
+    const customization = element("div", "home-customization");
+    const customize = button("Personalizar", () => edit(settings.hidden), "home-customize");
     const settings = element("section", "home-settings");
     settings.id = "skeu-home-settings";
     settings.setAttribute("aria-label", "Personalizar portada");
@@ -56,11 +57,23 @@ window.addEventListener("load", async function startHome() {
     settings.hidden = true;
     const add = element("div", "home-add");
     const rows = element("div", "home-settings-list");
+    rows.addEventListener("focusin", ({ target }) => {
+      // Let Gecko finish its native focus scroll, then correct only the list before paint.
+      window.requestAnimationFrame(() => {
+        if (target !== document.activeElement || !target.isConnected) return;
+        const listRect = rows.getBoundingClientRect();
+        const control = target.getBoundingClientRect();
+        const above = control.top - listRect.top - 5;
+        const below = control.bottom - listRect.bottom + 5;
+        if (above < 0 || below > 0) rows.scrollBy({ top: above < 0 ? above : below, behavior: "instant" });
+      });
+    });
     const done = button("Listo", () => edit(false));
     settings.append(add, rows, done);
     const status = element("div", "home-status");
     status.setAttribute("role", "status");
-    root.append(brand, form, list, customize, settings, status);
+    customization.append(customize, settings);
+    root.append(brand, form, list, customization, status);
 
     const cards = new Map();
     let widgets = [];
@@ -70,17 +83,32 @@ window.addEventListener("load", async function startHome() {
     let destroyed = false;
     let previousVisibility;
     let request = 0;
+    let dismissal;
 
-    function edit(open) {
-      if (open) root.dataset.editing = "true";
-      else {
+    function closeOutside(event) {
+      const path = event.composedPath();
+      if (!path.includes(settings) && !path.includes(customize)) edit(false, false);
+    }
+    function edit(open, returnFocus = true) {
+      if (open) {
+        root.dataset.editing = "true";
+        dismissal = new AbortController();
+        const options = { capture: true, signal: dismissal.signal };
+        window.addEventListener("pointerdown", closeOutside, options);
+        window.addEventListener("focusin", closeOutside, options);
+      } else {
+        dismissal?.abort();
+        dismissal = null;
         delete root.dataset.editing;
         dragged = null;
         for (const entry of cards.values()) entry.saveTitle();
       }
       settings.hidden = !open;
       customize.setAttribute("aria-expanded", String(open));
-      (open ? add.firstElementChild : customize).focus();
+      if (open) {
+        rows.scrollTop = 0;
+        add.firstElementChild.focus({ preventScroll: true });
+      } else if (returnFocus) customize.focus({ preventScroll: true });
     }
     customize.setAttribute("aria-expanded", "false");
     root.addEventListener("keydown", event => {
@@ -300,6 +328,7 @@ window.addEventListener("load", async function startHome() {
       ++request;
       observer.disconnect();
       dragged = null;
+      if (!settings.hidden) edit(false, false);
       if (unsubscribe) {
         unsubscribe();
         unsubscribe = null;

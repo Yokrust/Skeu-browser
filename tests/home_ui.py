@@ -2,12 +2,13 @@
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import sys
 import tempfile
 from threading import Thread
 
-from smoke import ENTER, ESCAPE, TAB, running
+from smoke import ENTER, ESCAPE, SHIFT, TAB, running
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import mac
@@ -75,6 +76,77 @@ def check_lifecycle(b):
     click(b, ".home-settings > button")
 
 
+def check_dismissal(b):
+    position = """return [document.getElementById('skeu-home').scrollTop,
+                  document.querySelector('.home-search').getBoundingClientRect().top]"""
+    closed = "document.querySelector('.home-settings').hidden"
+    for width, height in ((1440, 900), (1280, 800)):
+        b.command("WebDriver:SetWindowRect", {"width": width, "height": height})
+        b.js("document.getElementById('skeu-home').scrollTop=0")
+        initial = b.js(position)
+        for key in (ESCAPE, ENTER):
+            click(b, ".home-customize")
+            b.wait("document.activeElement.matches('.home-add button')")
+            assert b.js(position) == initial
+            assert b.js("return document.querySelector('.home-settings-list').scrollTop") == 0
+            b.js("const list=document.querySelector('.home-settings-list');list.scrollTop=list.scrollHeight")
+            if key == ENTER:
+                b.js("document.querySelector('.home-settings > button').focus()")
+                assert b.js(position) == initial
+            b.keys(key)
+            b.wait(f"{closed} && document.activeElement.matches('.home-customize')")
+            assert b.js(position) == initial
+
+        click(b, ".home-customize")
+        b.keys(TAB, modifier=SHIFT)
+        b.keys(TAB, modifier=SHIFT)
+        b.wait(f"{closed} && document.activeElement.matches('.home-sticky-text')")
+
+        # A physical click outside dismisses the sheet and still toggles the notebook.
+        click(b, ".home-customize")
+        hidden = b.js("return document.getElementById('skeu-panel').hidden")
+        x, y = b.js("""const r=document.getElementById('skeu-toggle').getBoundingClientRect();
+                       return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]""")
+        actions = [{"type": "pointerMove", "x": x, "y": y},
+                   {"type": "pointerDown", "button": 0}, {"type": "pointerUp", "button": 0}]
+        b.command("WebDriver:PerformActions", {"actions": [{"type": "pointer", "id": "mouse",
+                  "parameters": {"pointerType": "mouse"}, "actions": actions}]})
+        b.wait(f"{closed} && document.getElementById('skeu-panel').hidden !== {str(hidden).lower()}")
+
+
+def check_long_settings(b):
+    b.js(f"""const store={STORE};
+        return (async () => {{
+          for (let i=0; i<9; ++i) await store.apply({{op:'add',type:'sticky'}});
+        }})()""")
+    b.wait("document.querySelectorAll('.home-widget').length===12")
+    b.js("document.querySelector('.home-customize').scrollIntoView({block:'end'})")
+    click(b, ".home-customize")
+    home_scroll = b.js("return document.querySelector('#skeu-home').scrollTop")
+    seen = set()
+    for _ in range(110):
+        b.keys(TAB)
+        state = b.js("""return new Promise(resolve => window.requestAnimationFrame(() => {
+            const target=document.activeElement, row=target.closest('.home-settings-item');
+            if (!row) return resolve({done:target.matches('.home-settings > button')});
+            const list=row.parentNode.getBoundingClientRect(), r=target.getBoundingClientRect();
+            resolve({id:row.dataset.id, visible:r.top>=list.top-1 && r.bottom<=list.bottom+1,
+                     scroll:document.querySelector('#skeu-home').scrollTop});
+        }))""")
+        if state.get("done"):
+            break
+        if "id" in state:
+            assert state["visible"] and state["scroll"] == home_scroll, state
+            seen.add(state["id"])
+    assert state.get("done") and len(seen) == 12
+    b.keys(ENTER)
+    b.wait("document.querySelector('.home-settings').hidden && document.activeElement.matches('.home-customize')")
+    b.js(f"""const store={STORE};
+        return (async () => {{
+          for (const widget of (await store.load()).widgets.slice(3)) await store.apply({{op:'remove',id:widget.id}});
+        }})()""")
+
+
 def check_editor(b):
     b.wait("document.querySelectorAll('.home-widget').length === 3")
     b.js("window.homeIds=()=>Array.from(document.querySelectorAll('.home-widget'), c=>c.dataset.id)")
@@ -85,6 +157,7 @@ def check_editor(b):
     assert b.js(f"return {STORE}.load().then(s => s.widgets[0].settings.hour12)")
     click(b, ".home-add [data-type=sticky]")
     b.wait("window.homeIds().length === 4")
+    click(b, ".home-settings > button")
     b.js("""
         const cards=document.querySelectorAll('.home-widget');
         window.homeCard=cards[3];window.homeNote=cards[3].querySelector('textarea');
@@ -92,17 +165,21 @@ def check_editor(b):
     """)
     b.keys("Nota local")
     b.js("window.homeNote.setSelectionRange(2,6)")
-    row_button(b, "Subir", 3)
+    # Another client of the store can reorder the note while this window is editing.
+    b.js(f"return {STORE}.apply({{op:'move',id:window.homeCard.dataset.id,index:2}})")
     b.wait("document.querySelectorAll('.home-widget')[2] === window.homeCard")
     assert b.js("return document.activeElement===window.homeNote && window.homeNote.selectionStart===2 && window.homeNote.selectionEnd===6")
     b.js("""const draft=document.querySelector('.home-todo-add input');
             draft.focus(); draft.value='Pendiente en edición';""")
+    click(b, ".home-customize")
     b.js("""
         const row=document.querySelectorAll('.home-settings-item')[2], input=row.querySelector('input');
         input.focus();input.value='Mi nota';input.dispatchEvent(new Event('input'));
-        input.dispatchEvent(new Event('change'));input.blur();
-        const color=row.querySelector('select');color.value='mint';color.dispatchEvent(new Event('change'));
+        input.dispatchEvent(new Event('change'));
+        row.querySelector('select').focus();
     """)
+    b.keys("m")
+    assert not b.js("return document.querySelector('.home-settings').hidden")
     b.wait("window.homeCard.querySelector('.home-widget-title').textContent==='Mi nota'")
     b.wait("window.homeCard.querySelector('[data-color=mint]') || window.homeCard.dataset.color==='mint'")
     row_button(b, "Ocultar", 2)
@@ -112,21 +189,24 @@ def check_editor(b):
     assert b.js("return window.homeNote.value") == "Nota local"
     assert b.js("return document.querySelector('.home-todo-add input').value") == "Pendiente en edición"
     assert b.js("return document.querySelectorAll('.home-sticky-text')[1].value") == ""
-    # A drop is accepted only after a drag starts in this settings panel.
-    b.js("""
-        const rows=document.querySelectorAll('.home-settings-item'), data=new DataTransfer();
-        for (const [node, type] of [[rows[2].querySelector('.home-drag'),'dragstart'],[rows[0],'dragover'],[rows[0],'drop']]) {
-          node.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:data}));
-        }
-    """)
-    b.wait("document.querySelector('.home-widget')===window.homeCard")
-    # A focused move button survives both keyboard moves, including the end position.
-    b.js("""Array.from(document.querySelector('.home-settings-item').querySelectorAll('button'))
-            .find(el => el.textContent === 'Bajar').focus()""")
-    b.keys(ENTER)
-    b.wait("document.querySelectorAll('.home-widget')[1]===window.homeCard && document.activeElement.textContent==='Bajar'")
+    row_button(b, "Subir", 2)
+    b.wait("document.querySelectorAll('.home-widget')[1]===window.homeCard")
     row_button(b, "Subir", 1)
     b.wait("document.querySelector('.home-widget')===window.homeCard")
+    # ESR's drag helper delivers the drop from its mouse-initiated drag session.
+    effect = b.js("""
+        Services.scriptloader.loadSubScript('chrome://remote/content/external/EventUtils.js',window);
+        document.querySelector('.home-settings-list').scrollTop=0;
+        const rows=document.querySelectorAll('.home-settings-item');
+        return window.synthesizeDrop(rows[0].querySelector('.home-drag'),rows[1],null,'move',window);
+    """)
+    assert effect == "move"
+    b.wait("document.querySelectorAll('.home-widget')[1]===window.homeCard")
+    # The keyboard action retains focus even when the note reaches the top.
+    b.js("""Array.from(document.querySelectorAll('.home-settings-item')[1].querySelectorAll('button'))
+            .find(el => el.textContent === 'Subir').focus()""")
+    b.keys(ENTER)
+    b.wait("document.querySelector('.home-widget')===window.homeCard && document.activeElement.textContent==='Subir'")
     b.js("document.querySelector('.home-settings-item input').focus()")
     b.keys(ESCAPE)
     b.wait("document.querySelector('.home-settings').hidden && document.activeElement.matches('.home-customize')")
@@ -205,6 +285,8 @@ def check_windows(b, origin):
 
 
 def test(app):
+    os.environ.setdefault("MOZ_HEADLESS_WIDTH", "1600")
+    os.environ.setdefault("MOZ_HEADLESS_HEIGHT", "1100")
     binary = app / "Contents/MacOS/firefox"
     ini = app / "Contents/Resources/browser/application.ini"
     with tempfile.TemporaryDirectory(prefix="skeu-home-ui-") as directory:
@@ -232,6 +314,8 @@ def test(app):
                             break
                     else:
                         raise AssertionError("La búsqueda de la portada no recibió el foco con Tab")
+                    check_dismissal(b)
+                    check_long_settings(b)
                     check_editor(b)
                     b.js("Services.prefs.setStringPref('skeu.appearance.material','metro')")
                     b.wait("document.documentElement.dataset.skeuTheme==='metro' && window.homeCard.isConnected")
