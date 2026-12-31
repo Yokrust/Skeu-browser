@@ -35,13 +35,17 @@
   isolation: isolate;
   color-scheme: light;
   color: var(--home-ink);
-  background: var(--home-sky) var(--home-landscape) center / cover no-repeat;
+  background-color: var(--home-sky);
+  background-image: var(--home-landscape);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   font: 500 14px/1.4 var(--sk-ui-family, system-ui, sans-serif);
 }
 
 :root[data-skeu-theme="metro"] #skeu-home {
   --home-sky: #dcefeb;
-  --home-landscape: none;
+  --home-landscape: linear-gradient(#e4f5f0c2, #e4f5f0ad), url("home-landscape.webp");
   --home-brand: var(--sk-accent, #006565);
   --home-brand-shadow: none;
   --home-paper: #fff9dc;
