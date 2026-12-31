@@ -4,12 +4,15 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from overlay import ASSETS, PIN, ROOT, WINDOW_RESOURCES, before, notebook_panel, toolbar, window_head
+from overlay import (ASSETS, HOME_RESOURCES, MODULES, PIN, ROOT, before,
+                     notebook_panel, toolbar, window_head, window_resources)
 
 
 def register_window_resources(manifest):
     anchor = "        content/browser/aboutDialog-appUpdater.js"
-    for name in WINDOW_RESOURCES:
+    for name in HOME_RESOURCES:
+        manifest = manifest.replace(f"        content/browser/skeu/{name} (content/skeu/{name})\n", "")
+    for name in window_resources():
         entry = f"        content/browser/skeu/{name} (content/skeu/{name})\n"
         if entry not in manifest:
             manifest = before(manifest, anchor, entry)
@@ -30,14 +33,15 @@ def prepare(source):
     for path, text in changes.items():
         path.write_text(text)
     (content / "skeu").mkdir(exist_ok=True)
-    for name in WINDOW_RESOURCES:
+    for name in window_resources():
         shutil.copyfile(ASSETS / name, content / "skeu" / name)
-    shutil.copyfile(ASSETS / "SkeuNotebook.sys.mjs", modules / "SkeuNotebook.sys.mjs")
     build = modules / "moz.build"
-    entry = 'EXTRA_JS_MODULES += ["SkeuNotebook.sys.mjs"]'
-    if entry not in build.read_text():
-        with build.open("a") as stream:
-            stream.write("\n" + entry + "\n")
+    for name in MODULES:
+        shutil.copyfile(ASSETS / name, modules / name)
+        entry = f'EXTRA_JS_MODULES += ["{name}"]'
+        if entry not in build.read_text():
+            with build.open("a") as stream:
+                stream.write("\n" + entry + "\n")
     brand = source / "browser/branding/unofficial"
     config = brand / "configure.sh"
     config.write_text(config.read_text().replace("MOZ_APP_DISPLAYNAME=Nightly", "MOZ_APP_DISPLAYNAME='Skeu Browser'")

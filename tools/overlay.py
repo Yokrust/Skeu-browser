@@ -14,6 +14,15 @@ WINDOW_RESOURCES = (
     "imprimir.svg", "ajustes.svg", "carpeta-cerrada.svg", "mas-recientes.svg", "agregar-pestana.svg",
 ) + tuple(name for name in ("Caveat.woff2", "Caveat-OFL.txt", "bled.png") if (ASSETS / name).is_file())
 
+HOME_RESOURCES = ("home.css", "home-landscape.webp", "home-finish.svg", "home-notebook.png",
+                  "home-widgets.js", "home.js")
+MODULES = ("SkeuNotebook.sys.mjs", "SkeuHome.sys.mjs")
+
+
+def window_resources():
+    return WINDOW_RESOURCES + tuple(name for name in HOME_RESOURCES if (ASSETS / name).is_file())
+
+
 HEAD = """  <link rel="stylesheet" href="chrome://browser/content/skeu/materials.css" />
   <script src="chrome://browser/content/skeu/window.js"></script>
 """
@@ -32,8 +41,18 @@ def before(text, anchor, addition):
 
 
 def window_head(text):
+    # A source checkout can be prepared again after adding or removing a partial overlay.
+    home = []
+    for name in ("home.css", "home-widgets.js", "home.js"):
+        url = "chrome://browser/content/skeu/" + name
+        tag = (f'  <link rel="stylesheet" href="{url}" />\n' if name.endswith(".css")
+               else f'  <script src="{url}"></script>\n')
+        text = text.replace(tag, "")
+        if (ASSETS / name).is_file():
+            home.append(tag)
     text = before(text, "</head>", HEAD)
-    return before(text, HEAD, '  <script src="chrome://browser/content/skeu/navigation.js"></script>\n')
+    text = before(text, HEAD, '  <script src="chrome://browser/content/skeu/navigation.js"></script>\n')
+    return before(text, "</head>", "".join(home))
 
 
 def notebook_panel(text):
