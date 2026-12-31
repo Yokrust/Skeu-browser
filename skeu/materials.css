@@ -181,10 +181,10 @@
     width: var(--sk-panel-width, 354px);
     max-width: 45vw;
     padding: 0 5px 4px 9px;
-    border: 1px solid #115f6c;
+    border: 1px solid #558a95;
     border-radius: 11px;
     background: linear-gradient(#ffffff21, #0b908c17 25%, #003e4854), var(--sk-cover, #197e86);
-    box-shadow: inset 0 1px 3px #b4ffffe6, 0 1px 5px #05314366;
+    box-shadow: inset 0 1px 2px #d6fffc, 0 1px 3px #0531432b;
     color: #103954;
     font-family: "DM Sans", var(--sk-ui-family);
 
@@ -197,8 +197,9 @@
       z-index: -2;
       inset: 3px 3px 3px 9px;
       border-radius: 9px;
-      border: 1px solid #01858d;
-      background: linear-gradient(#a6f9ff, #64d8e3 9%, #35bdce 22%, #088e9f 82%, #5ccfd4);
+      border: 1px solid #77a9ab;
+      background: linear-gradient(122deg, #ffffff70, transparent 38%) top / 100% 125px no-repeat,
+        linear-gradient(#d1f1f0, #a6d8d9 8%, #83bdc1 22%, #6aabb1 82%, #9fcecf);
       box-shadow: inset 0 -2px 3px #0039408f, inset 0 2px 2px #ffffffe6;
     }
     &::after {
@@ -206,34 +207,28 @@
       inset: 0 auto 0 0;
       width: 12px;
       border-radius: 9px 0 0 9px;
-      background: linear-gradient(90deg, #033e45, #148798 8%, #26a5a7 19%, #026976 45%,
-                                         #065762 74%, #1aaeb1 89%, #70ebe5);
+      background: linear-gradient(90deg, #386370, #6199a1 15%, #487b84 48%, #46747b 72%, #99cac7);
     }
     & .skeu-binding {
       display: block;
       z-index: 3;
       inset: 22px auto 63px -3px;
       width: 36px;
-      /* Nineteen identical metal rings, evenly spaced between the cover ends. */
+      /* Space the twelve rings across the binding without stretching the steel. */
       background: var(--binding-ring) left 0.000% no-repeat,
-                  var(--binding-ring) left 5.556% no-repeat,
-                  var(--binding-ring) left 11.111% no-repeat,
-                  var(--binding-ring) left 16.667% no-repeat,
-                  var(--binding-ring) left 22.222% no-repeat,
-                  var(--binding-ring) left 27.778% no-repeat,
-                  var(--binding-ring) left 33.333% no-repeat,
-                  var(--binding-ring) left 38.889% no-repeat,
-                  var(--binding-ring) left 44.444% no-repeat,
-                  var(--binding-ring) left 50.000% no-repeat,
-                  var(--binding-ring) left 55.556% no-repeat,
-                  var(--binding-ring) left 61.111% no-repeat,
-                  var(--binding-ring) left 66.667% no-repeat,
-                  var(--binding-ring) left 72.222% no-repeat,
-                  var(--binding-ring) left 77.778% no-repeat,
-                  var(--binding-ring) left 83.333% no-repeat,
-                  var(--binding-ring) left 88.889% no-repeat,
-                  var(--binding-ring) left 94.444% no-repeat,
+                  var(--binding-ring) left 9.091% no-repeat,
+                  var(--binding-ring) left 18.182% no-repeat,
+                  var(--binding-ring) left 27.273% no-repeat,
+                  var(--binding-ring) left 36.364% no-repeat,
+                  var(--binding-ring) left 45.455% no-repeat,
+                  var(--binding-ring) left 54.545% no-repeat,
+                  var(--binding-ring) left 63.636% no-repeat,
+                  var(--binding-ring) left 72.727% no-repeat,
+                  var(--binding-ring) left 81.818% no-repeat,
+                  var(--binding-ring) left 90.909% no-repeat,
                   var(--binding-ring) left 100.000% no-repeat;
+      background-size: 30px 15px;
+      opacity: .78;
     }
     & .skeu-binding::before {
       content: "";
@@ -255,7 +250,8 @@
     & .skeu-spine {
       flex: none;
       position: relative;
-      width: 40px; height: 38px;
+      width: 34px; height: 38px;
+      transform: scale(.78); transform-origin: center;
       border: 0; border-radius: 0; box-shadow: none;
       background: none;
     }
@@ -276,7 +272,7 @@
       background: repeating-linear-gradient(#747675, white 1px, #6f828e 2.5px, #162a2a 4px, transparent 4px 6px);
     }
     & h1 {
-      font: 700 24px/30px var(--letterpress);
+      font: 700 21px/28px var(--letterpress);
       letter-spacing: normal;
       overflow-wrap: anywhere;
     }
@@ -301,11 +297,11 @@
       position: relative;
       flex: 1; min-width: 0; min-height: 43px;
       padding: 6px 3px;
-      border: 1px solid #579f9b; border-radius: 13px 13px 0 0;
-      background: linear-gradient(#b6f9ed, #83c9bf);
+      border: 1px solid #7faaa9; border-radius: 11px 11px 0 0;
+      background: linear-gradient(#d3eeea, #abd4d1);
       box-shadow: inset 0 2px 2px #ffffffe6, 0 -1px 2px #03596647;
       color: #164144;
-      font: 700 17px/23px var(--letterpress);
+      font: 700 16px/22px var(--letterpress);
     }
     & nav button:hover { background: linear-gradient(#dbfff7, #9ddbd0); }
     & nav button[aria-pressed="true"] {
@@ -329,8 +325,9 @@
     & .skeu-paper::before {
       z-index: 1;
       top: -1px; right: 12px;
-      width: 30px; height: 75px;
-      background: var(--satin-ribbon) no-repeat;
+      width: 22px; height: 55px;
+      background: var(--satin-ribbon) center / contain no-repeat;
+      opacity: .84;
     }
     & .skeu-paper::after {
       bottom: -6px; right: -5px;
@@ -345,7 +342,7 @@
     & .skeu-linked-page, & #skeu-index-title {
       flex: none;
       min-height: 59px;
-      border-bottom: 1px solid #b5cfe8;
+      border-bottom: 1px solid var(--sk-rule-ink, #c5daec);
     }
     & .skeu-linked-page {
       display: flex; flex-direction: column; justify-content: center;
@@ -518,6 +515,7 @@
       height: min(163px, 100%);
       background: url("chrome://browser/content/skeu/bled.png") left top / contain no-repeat;
       mix-blend-mode: multiply;
+      opacity: .74;
     }
   }
 
