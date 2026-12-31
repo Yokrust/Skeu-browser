@@ -1,0 +1,415 @@
+/* New Tab lives inside the selected browser's content area. Keep native chrome
+ * and web documents outside this sheet's selectors. */
+#skeu-home {
+  --home-ink: var(--sk-ink, #103954);
+  --home-muted: var(--sk-muted, #345c73);
+  --home-field: #ffffffed;
+  --home-edge: #fffffff7;
+  --home-line: #7596a9;
+  --home-accent: #075b90;
+  --home-focus: #063d65;
+  --home-focus-halo: white;
+  --home-shadow: 0 5px 15px #09376b33, 0 1px 2px #09376b40;
+  --home-glass: linear-gradient(#fafffffa, #e2f7ffeb 50%, #c6ebfce0);
+  --home-sheet: #f4fcff;
+  --home-paper: linear-gradient(#fffff8fc, #fff7d8f7);
+  --home-card-radius: 19px;
+  --home-control-radius: 8px;
+  --home-pill: 32px;
+  --home-landscape: url("home-landscape.webp");
+  --home-sky: #268bd2;
+  --home-brand: white;
+  --home-brand-shadow: 0 2px 3px #09376b85, 0 6px 14px #09376b33;
+  --home-action: linear-gradient(#81eeff, #1674a8 24%, #086aa5 48%, #00609e 50%, #075b97);
+  --home-action-ink: white;
+
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 109px 24px 21px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  isolation: isolate;
+  color-scheme: light;
+  color: var(--home-ink);
+  background-color: var(--home-sky);
+  background-image: var(--home-landscape);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  font: 500 14px/1.4 var(--sk-ui-family, system-ui, sans-serif);
+}
+
+:root[data-skeu-theme="metro"] #skeu-home {
+  --home-sky: #dcefeb;
+  --home-landscape: linear-gradient(#e4f5f0c2, #e4f5f0ad), url("home-landscape.webp");
+  --home-brand: var(--sk-accent, #006565);
+  --home-brand-shadow: none;
+  --home-paper: #fff9dc;
+  --home-edge: var(--sk-border, #497572);
+  --home-line: var(--sk-border, #497572);
+  --home-glass: var(--sk-paper, #fafafa);
+  --home-field: white;
+  --home-sheet: #f7fbfa;
+  --home-action: var(--sk-accent, #006565);
+  --home-action-ink: white;
+  --home-shadow: none;
+  --home-focus: var(--sk-focus, #006565);
+  --home-card-radius: 0px;
+  --home-control-radius: 0px;
+  --home-pill: 0px;
+}
+
+#skeu-home {
+  &[hidden], & [hidden] { display: none !important; }
+  & *, & *::before, & *::after { box-sizing: border-box; }
+  & > * { flex-shrink: 0; max-inline-size: 100%; }
+  & :is(button, input, select, textarea) { margin: 0; font: inherit; color: inherit; }
+  & :is(input, select, textarea) { min-inline-size: 0; max-inline-size: 100%; }
+  & :is(input, textarea)::placeholder { color: var(--home-muted); opacity: 1; }
+  & button {
+    appearance: none;
+    min-inline-size: 0;
+    min-block-size: 30px;
+    padding: 3px 9px;
+    border: 1px solid var(--home-line);
+    border-radius: var(--home-control-radius);
+    color: var(--home-ink);
+    background: var(--home-field);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  & button:enabled:hover { border-color: var(--home-accent); }
+  & button:enabled:active { box-shadow: inset 0 1px 3px #09376b55; }
+  & button:disabled { opacity: .65; cursor: default; }
+  & :focus-visible {
+    outline: 3px solid var(--home-focus);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px var(--home-focus-halo);
+  }
+  & :is(input:not([type="checkbox"]), select, textarea) {
+    border: 1px solid var(--home-line);
+    border-radius: var(--home-control-radius);
+    background: var(--home-field);
+    padding: 4px 8px;
+  }
+  & input[type="checkbox"] { accent-color: var(--home-accent); }
+
+  .home-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-block-size: 80px;
+    color: var(--home-brand);
+    font: italic 700 71px/80px var(--sk-ui-family, system-ui, sans-serif);
+    letter-spacing: -.06em;
+    text-shadow: var(--home-brand-shadow);
+  }
+  .home-orb {
+    flex: none;
+    inline-size: 78px;
+    block-size: 78px;
+    background: url("hoja.svg") 95% 94% / 49% auto no-repeat,
+      url("globo.svg") 14% 14% / 91% auto no-repeat;
+  }
+  .home-search {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    inline-size: min(624px, 100%);
+    min-block-size: 62px;
+    margin: 23px auto 0;
+    padding: 5px 6px 5px 21px;
+    border: 1px solid var(--home-edge);
+    border-radius: var(--home-pill);
+    background: var(--home-field);
+    box-shadow: var(--home-shadow);
+  }
+  .home-search::before {
+    content: "";
+    flex: none;
+    inline-size: 25px;
+    block-size: 25px;
+    background: url("buscar.svg") center / 18px no-repeat;
+  }
+  .home-search input {
+    flex: 1;
+    inline-size: 0;
+    min-block-size: 40px;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    font-size: 18px;
+  }
+  .home-search button {
+    min-block-size: 48px;
+    min-inline-size: 106px;
+    border-color: var(--home-accent);
+    border-radius: var(--home-pill);
+    background: var(--home-action);
+    color: var(--home-action-ink);
+    font: 700 16px/22px var(--sk-ui-family, system-ui, sans-serif);
+  }
+  .home-widgets {
+    inline-size: min(848px, 100%);
+    margin: auto 0 0;
+    padding: 48px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px;
+    list-style: none;
+  }
+  .home-widget {
+    inline-size: 286px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 13px 16px;
+    border: 1px solid var(--home-edge);
+    border-radius: var(--home-card-radius);
+    background: var(--home-glass);
+    box-shadow: var(--home-shadow);
+    overflow-wrap: anywhere;
+  }
+  .home-widget-body { min-inline-size: 0; }
+  .home-widget-title {
+    margin: 0 0 4px;
+    font: 700 14px/19px var(--sk-ui-family, system-ui, sans-serif);
+  }
+  .home-widget[data-type="clock"] {
+    inline-size: 214px;
+    padding-block: 6px;
+    .home-widget-body { padding-inline-start: 40px; position: relative; }
+    .home-widget-body::before {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 0;
+      transform: translateY(-50%);
+      inline-size: 30px;
+      block-size: 30px;
+      background: url("historial.svg") center / contain no-repeat;
+    }
+  }
+  .home-clock-time {
+    display: block;
+    font-size: 30px;
+    line-height: 1.12;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+  }
+  .home-clock-date { display: block; font-size: 13px; line-height: 19px; color: var(--home-muted); }
+  .home-todo-list {
+    padding: 0 5px;
+    margin: 0 -5px;
+    max-block-size: 174px;
+    overflow: auto;
+    list-style: none;
+  }
+  .home-todo-list:not(:empty) { margin-block: 4px 8px; padding-block: 4px; }
+  .home-todo-list li, .home-todo-add { display: flex; align-items: center; gap: 6px; }
+  .home-todo-list li + li { margin-block-start: 4px; }
+  .home-todo-list input[type="text"], .home-todo-add input { flex: 1; inline-size: 0; min-block-size: 32px; }
+  .home-todo-list li:has(:checked) input[type="text"] { text-decoration: line-through; color: var(--home-muted); }
+  .home-todo-list input[type="checkbox"] {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    inline-size: 22px;
+    block-size: 22px;
+    border: 1px solid var(--home-line);
+    border-radius: min(5px, var(--home-control-radius));
+    background: var(--home-field);
+    &:checked {
+      color: white;
+      background: var(--home-accent);
+    }
+    &:checked::after {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+      transform: translateY(-1px) rotate(-45deg);
+    }
+  }
+  .home-todo-list button { min-inline-size: 30px; }
+  .home-widget[data-type="sticky"] {
+    inline-size: 266px;
+    background: var(--home-paper);
+    .home-widget-body { padding-inline-start: 57px; background: url("home-notebook.png") left center / 45px auto no-repeat; }
+    &:has([data-color="mint"]) { --home-paper: #e2f5df; }
+    &:has([data-color="sky"]) { --home-paper: #e0f2ff; }
+  }
+  textarea.home-sticky-text {
+    display: block;
+    inline-size: 100%;
+    block-size: 53px;
+    min-block-size: 45px;
+    resize: vertical;
+    padding: 0 2px;
+    border-color: transparent;
+    background: transparent;
+    font: 400 22px/25px var(--sk-note-family, cursive);
+    color: var(--sk-note-ink, #2046a2);
+  }
+  .home-customization {
+    position: relative;
+    align-self: flex-end;
+    inline-size: min(154px, 100%);
+    margin-block-start: 36px;
+  }
+  .home-customize {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    inline-size: 100%;
+    min-block-size: 38px;
+    border-color: var(--home-edge);
+    border-radius: var(--home-pill);
+    background: var(--home-glass);
+    box-shadow: var(--home-shadow);
+    font-weight: 700;
+  }
+  .home-customize::before {
+    content: "";
+    inline-size: 18px;
+    block-size: 18px;
+    background: url("home-finish.svg") center / contain no-repeat;
+  }
+}
+
+/* Personalizar and its panel share a scroll container, including when a long
+ * widget list puts the button below the initial viewport. */
+#skeu-home {
+  .home-settings {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + 11px);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: min(380px, 100cqi);
+    max-block-size: min(350px, calc(100vh - 160px));
+    padding: 16px;
+    border: 1px solid var(--home-edge);
+    border-radius: var(--home-card-radius);
+    box-shadow: var(--home-shadow);
+    background: var(--home-sheet);
+    overflow-wrap: anywhere;
+  }
+  .home-settings-list {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    /* Reserve room for the focus outline at the edges of the scrollport. */
+    margin-inline: -5px;
+    padding: 5px;
+    scroll-padding: 5px;
+  }
+  .home-add { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .home-settings-item {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 6px;
+    padding-block: 10px;
+    border-block-start: 1px solid var(--home-line);
+  }
+  .home-settings-type { grid-area: 1 / 1 / 2 / 3; padding-inline-start: 24px; font-weight: 700; }
+  .home-settings-item input { grid-area: 2 / 1 / 3 / -1; }
+  .home-settings-item select { grid-area: 1 / 3 / 2 / -1; min-block-size: 30px; }
+  .home-settings-item button { grid-row: 3; padding-inline: 3px; }
+  .home-drag {
+    grid-area: 1 / 1;
+    z-index: 1;
+    justify-self: start;
+    padding: 3px 6px;
+    cursor: grab;
+  }
+  .home-drag:active { cursor: grabbing; }
+  .home-settings button[aria-disabled="true"] { cursor: default; color: var(--home-muted); border-style: dashed; }
+  .home-settings > button { align-self: flex-end; color: var(--home-action-ink); background: var(--home-action); }
+  .home-status:not(:empty) {
+    align-self: flex-end;
+    margin-block-start: 8px;
+    padding: 6px 12px;
+    background: var(--home-sheet);
+    border: 1px solid var(--home-line);
+    border-radius: var(--home-control-radius);
+  }
+}
+
+:root[data-skeu-theme="metro"] #skeu-home {
+  .home-customize::before { display: none; }
+  .home-sticky-text { font: 400 16px/22px var(--sk-ui-family); }
+  .home-widget { border-inline-start: 3px solid var(--sk-accent); }
+  .home-widget[data-type="sticky"] .home-widget-body { background: none; padding-inline-start: 0; }
+}
+
+@media (max-height: 560px) {
+  #skeu-home { padding-block-start: 24px; }
+}
+
+/* Size against the available browser area (the sidebar and notebook can both
+ * be open), rather than using the outer window's width. */
+#skeu-home { container-type: inline-size; }
+@container (max-width: 495px) {
+  #skeu-home .home-brand { font-size: 56px; }
+  #skeu-home .home-orb { inline-size: 60px; block-size: 60px; }
+  #skeu-home .home-search { gap: 6px; padding-inline-start: 10px; }
+  #skeu-home .home-search::before { display: none; }
+  #skeu-home .home-search input { font-size: 15px; }
+  #skeu-home .home-search button { min-inline-size: 70px; }
+}
+
+@media (prefers-contrast: more) {
+  #skeu-home {
+    --home-glass: white;
+    --home-field: white;
+    --home-edge: var(--home-ink);
+    --home-line: var(--home-ink);
+  }
+}
+
+@media (forced-colors: active) {
+  #skeu-home {
+    --home-ink: CanvasText;
+    --home-muted: CanvasText;
+    --home-line: ButtonText;
+    --home-edge: CanvasText;
+    --home-focus: Highlight;
+    --home-focus-halo: Canvas;
+    --home-accent: Highlight;
+    --home-field: Field;
+    --home-action: ButtonFace;
+    --home-action-ink: ButtonText;
+    --home-glass: Canvas;
+    --home-sheet: Canvas;
+    --home-paper: Canvas;
+    --home-shadow: none;
+    --home-brand-shadow: none;
+    background: Canvas;
+    .home-brand { color: CanvasText; }
+    .home-orb, .home-customize::before, .home-search::before { display: none; }
+    .home-widget[data-type] .home-widget-body { padding-inline-start: 0; background-image: none; }
+    .home-widget-body::before { display: none; }
+    textarea.home-sticky-text { border-color: FieldText; }
+    .home-todo-list input[type="checkbox"] { appearance: auto; }
+    .home-todo-list input[type="checkbox"]::after { content: none; }
+    :focus-visible { outline: 3px solid Highlight; }
+  }
+}
+/* All material changes and edit states are static, including reduced motion. */
