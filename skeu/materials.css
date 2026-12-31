@@ -1,3 +1,13 @@
+/* Caveat Regular 2.000, SIL OFL 1.1 (Caveat-OFL.txt). Full font repacked as WOFF2 from
+ * https://github.com/googlefonts/caveat/blob/59745e818ef7973e11e70cb1358d0e902b56c5fc/fonts/ttf/Caveat-Regular.ttf */
+@font-face {
+  font-family: Caveat;
+  src: url("Caveat.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* Aero is the fallback. Sizes are CSS pixels in both open and compact views. */
 :root[data-skeu-theme] {
   --sk-sidebar-width: 254px;
@@ -51,13 +61,13 @@
   --sk-scheme: light;
   --sk-ui-family: "DM Sans", system-ui, sans-serif;
   --sk-page-family: Lora, Baskerville, Georgia, serif;
-  --sk-note-family: Caveat, "Brush Script MT", "Segoe Print", cursive;
+  --sk-note-family: Caveat, "Segoe Print", cursive;
   --sk-emphasis: 700;
   --sk-panel-font: 500 14px/20px var(--sk-ui-family);
   --sk-title-font: var(--sk-emphasis) 24px/30px var(--sk-page-family);
   --sk-title-tracking: normal;
   --sk-heading-font: var(--sk-emphasis) 17px/23px var(--sk-page-family);
-  --sk-note-font: 23px/var(--sk-leading) var(--sk-note-family);
+  --sk-note-font: 400 23px/var(--sk-leading) var(--sk-note-family);
   --sk-caption-size: 12px;
   --sk-close-size: 22px;
 }
