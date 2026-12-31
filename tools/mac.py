@@ -101,6 +101,32 @@ def prepare():
     return bundle
 
 
+def launch_profile(state):
+    profile = state / "profile"
+    with (state / ".profile-init.lock").open("a+b") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if profile.is_dir():
+            return profile
+        with tempfile.TemporaryDirectory(dir=state) as staging:
+            prefs = Path(staging) / "prefs.js"
+            prefs.write_text('user_pref("sidebar.revamp", true);\n'
+                             'user_pref("sidebar.verticalTabs", true);\n'
+                             'user_pref("sidebar.visibility", "always-show");\n'
+                             'user_pref("skeu.navigation.initializeToolbar", true);\n')
+            try:
+                profile.mkdir(mode=0o700)
+            except FileExistsError:
+                if not profile.is_dir():
+                    raise
+            else:
+                try:
+                    prefs.rename(profile / "prefs.js")
+                except OSError:
+                    profile.rmdir()
+                    raise
+    return profile
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "La caché compartida de imágenes está en ~/Library/Caches/org.ynon.skeu. "
@@ -116,8 +142,7 @@ def main():
     elif args.test:
         subprocess.run([os.sys.executable, ROOT / "tests/smoke.py", binary, "--app-ini", ini], check=True)
     else:
-        profile = STATE / "profile"
-        profile.mkdir(exist_ok=True, mode=0o700)
+        profile = launch_profile(STATE)
         os.execv(binary, [str(binary), "-app", str(ini), "-no-remote", "-profile", str(profile)])
 
 

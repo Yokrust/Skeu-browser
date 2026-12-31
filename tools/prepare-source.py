@@ -4,7 +4,16 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from overlay import ASSETS, PIN, ROOT, before, notebook_panel, toolbar, window_head
+from overlay import ASSETS, PIN, ROOT, WINDOW_RESOURCES, before, notebook_panel, toolbar, window_head
+
+
+def register_window_resources(manifest):
+    anchor = "        content/browser/aboutDialog-appUpdater.js"
+    for name in WINDOW_RESOURCES:
+        entry = f"        content/browser/skeu/{name} (content/skeu/{name})\n"
+        if entry not in manifest:
+            manifest = before(manifest, anchor, entry)
+    return manifest
 
 
 def prepare(source):
@@ -16,14 +25,12 @@ def prepare(source):
     modules = source / "browser/modules"
     hooks = {content / "browser.xhtml": window_head, content / "browser-box.inc.xhtml": notebook_panel,
              content / "navigator-toolbox.inc.xhtml": toolbar,
-             base / "jar.mn": lambda text: before(text, "        content/browser/aboutDialog-appUpdater.js",
-                 "        content/browser/skeu/materials.css (content/skeu/materials.css)\n"
-                 "        content/browser/skeu/window.js (content/skeu/window.js)\n")}
+             base / "jar.mn": register_window_resources}
     changes = {path: fn(path.read_text()) for path, fn in hooks.items()}
     for path, text in changes.items():
         path.write_text(text)
     (content / "skeu").mkdir(exist_ok=True)
-    for name in ["materials.css", "window.js"]:
+    for name in WINDOW_RESOURCES:
         shutil.copyfile(ASSETS / name, content / "skeu" / name)
     shutil.copyfile(ASSETS / "SkeuNotebook.sys.mjs", modules / "SkeuNotebook.sys.mjs")
     build = modules / "moz.build"

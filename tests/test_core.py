@@ -21,6 +21,48 @@ def image_path():
         return image
 
 
+class LaunchProfileTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.state = Path(scratch.name)
+        self.profile = self.state / "profile"
+
+    def test_new_profile_gets_editable_initial_preferences(self):
+        self.assertEqual(mac.launch_profile(self.state), self.profile)
+        prefs = (self.profile / "prefs.js").read_text()
+        for pref in ('"sidebar.revamp", true', '"sidebar.verticalTabs", true',
+                     '"sidebar.visibility", "always-show"', '"skeu.navigation.initializeToolbar", true'):
+            self.assertIn(f"user_pref({pref});", prefs)
+        self.assertFalse((self.profile / "user.js").exists())
+
+    def test_second_launch_keeps_user_choices(self):
+        mac.launch_profile(self.state)
+        prefs = self.profile / "prefs.js"
+        prefs.write_text('user_pref("sidebar.verticalTabs", false);\n')
+        original = prefs.read_bytes()
+        mac.launch_profile(self.state)
+        self.assertEqual(prefs.read_bytes(), original)
+
+    def test_existing_empty_directory_stays_empty(self):
+        self.profile.mkdir()
+        mac.launch_profile(self.state)
+        self.assertEqual(list(self.profile.iterdir()), [])
+
+    def test_existing_notebook_and_preferences_are_preserved(self):
+        self.profile.mkdir()
+        prefs = self.profile / "prefs.js"
+        prefs.write_text('user_pref("skeu.appearance.material", "metro");\n')
+        notes = self.profile / "skeu-notebook.sqlite"
+        with closing(sqlite3.connect(notes)) as db:
+            db.execute("CREATE TABLE notes(url TEXT PRIMARY KEY, body TEXT NOT NULL, modified INTEGER NOT NULL)")
+            db.execute("INSERT INTO notes VALUES ('https://example.test/', 'Nota anterior', 1)")
+            db.commit()
+        original = {p.name: p.read_bytes() for p in self.profile.iterdir()}
+        mac.launch_profile(self.state)
+        self.assertEqual({p.name: p.read_bytes() for p in self.profile.iterdir()}, original)
+
+
 class ImageCacheTests(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()

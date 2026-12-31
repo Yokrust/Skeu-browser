@@ -98,6 +98,212 @@
 #skeu-toggle { color: inherit; padding-inline: 9px; }
 #skeu-toggle .toolbarbutton-text { display: flex; font-weight: var(--sk-emphasis); }
 #skeu-toggle .toolbarbutton-icon { display: none; }
+/* The native tab strip moves between toolbars; the same tab and group nodes stay live. */
+#skeu-navigation[hidden], .skeu-menu-item { display: none; }
+:root[skeu-vertical] {
+  #sidebar-container {
+    display: flex; flex-direction: column;
+    box-sizing: border-box; min-height: 0;
+  }
+  #sidebar-container:not(:has(sidebar-main[customWidth])) {
+    width: var(--sk-rail-width, 64px);
+    &[sidebar-launcher-expanded] { width: var(--sk-sidebar-width, 254px); }
+  }
+  sidebar-main { min-height: 0; flex: 1; }
+  #skeu-navigation {
+    box-sizing: border-box; flex: 0 1 auto; min-height: 0; max-height: 72%;
+    overflow: auto; scrollbar-width: thin; width: 100%; padding: 0 16px 8px;
+    font: 500 14px/1.35 var(--sk-ui-family); color: var(--sk-ink);
+  }
+  #vertical-tabs :is(#vertical-tabs-newtab-button, #tabs-newtab-button, #drag-to-pin-promo-card) { display: none !important; }
+  .skeu-window-row { display: flex; justify-content: flex-end; align-items: center; height: 50px; }
+  #skeu-fold, #skeu-history {
+    display: grid; place-items: center; width: 32px; height: 32px; font: inherit;
+    background: transparent; color: inherit; border: 0; border-radius: 8px; cursor: pointer;
+  }
+  #skeu-fold::before {
+    content: ""; width: 20px; height: 20px; background-color: currentColor;
+    mask: url("plegar.svg") center / contain no-repeat;
+  }
+  .skeu-brand { display: flex; height: 54px; gap: 9px; align-items: center; justify-content: center; }
+  .skeu-orb {
+    display: block; width: 44px; height: 44px;
+    background: url("hoja.svg") 95% 94% / 49% auto no-repeat,
+      url("globo.svg") 14% 14% / 91% auto no-repeat;
+  }
+  .skeu-brand span { font: italic 700 36px/44px var(--sk-ui-family); letter-spacing: -1.9px; text-shadow: 0 1px 1px white; }
+  #skeu-favorites {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    margin-block: 16px 12px;
+    &:empty { display: none; }
+    .skeu-site { justify-content: center; height: 50px; border-radius: 12px; }
+    img { width: 30px; height: 30px; }
+    span { display: none; }
+  }
+  .skeu-site {
+    display: flex; align-items: center; gap: 10px; height: 35px;
+    padding: 0 6px; box-sizing: border-box; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: inherit; text-decoration: none; font: inherit; cursor: pointer;
+    img { width: 18px; height: 18px; object-fit: contain; }
+    span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  }
+  .skeu-recent-heading {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--sk-border); padding-block-start: 8px;
+  }
+  #skeu-recents:not(:empty) { border-bottom: 1px solid var(--sk-border); padding-block-end: 8px; }
+  #skeu-navigation :focus-visible { outline: 2px solid var(--sk-focus, var(--sk-accent)); outline-offset: -2px; }
+  #sidebar-container:not([sidebar-launcher-expanded]) {
+    #skeu-navigation { padding-inline: 8px; }
+    .skeu-window-row { justify-content: center; }
+    .skeu-orb { width: 38px; height: 38px; }
+    .skeu-brand span, .skeu-recent-heading, .skeu-site span:last-child { display: none; }
+    #skeu-favorites { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .skeu-site { justify-content: center; }
+    #skeu-favorites .skeu-site { height: 36px; }
+    #skeu-favorites img { width: 24px; height: 24px; }
+  }
+}
+/* When Firefox reserves a separate title/menu bar or overlays the sidebar on
+   hover, it retains control of that geometry. Site prompts stay anchored to the URL bar. */
+:root[skeu-vertical]:not([inFullscreen], [sidebar-expand-on-hover], [inDOMFullscreen]):has(#sidebar-container:not([sidebar-positionend])) {
+  #navigator-toolbox { margin-inline-start: var(--skeu-launcher-measured, var(--sk-sidebar-width, 254px)); }
+  #sidebar-container { margin-block-start: calc(-1 * var(--sk-toolbar-height, 64px)); }
+  @media (-moz-platform: macos) {
+    #nav-bar .titlebar-buttonbox-container {
+      position: fixed; inset-inline-start: 8px; top: 12px; margin: 0; z-index: 2;
+    }
+    &:has(#sidebar-container:not([sidebar-launcher-expanded])) .skeu-window-row { padding-top: 24px; }
+  }
+}
+@media (forced-colors: none) {
+  :root[data-skeu-theme="aero"]:not([privatebrowsingmode]) {
+    --skeu-glass-button: var(--sk-surface, linear-gradient(#fff, #eafbff 9%, #b6e9ff 48%, #7fc8f2 51%, #a7e7ff 90%, #e6fcff));
+    --skeu-control-shadow: inset 0 1px 1px #fff, 0 2px 3px #06538350;
+    #nav-bar {
+      min-height: var(--sk-toolbar-height, 64px); padding-inline: 10px;
+      background: var(--sk-frame) !important; border: 1px solid var(--sk-border);
+      border-radius: 12px; box-shadow: inset 0 1px 1px white, inset 0 -1px 1px #e8ffff;
+      --urlbar-min-height: 40px;
+    }
+    #urlbar:not([open]) > .urlbar-background {
+      border: 1px solid var(--sk-border); border-radius: 16px;
+      background: linear-gradient(#dceafa, #f9fdff 20%, white 73%, #f3fcff);
+      box-shadow: inset 0 1px 2px #0a426035, 0 1px 1px white;
+    }
+    #urlbar:not([open]) { color: #103954; }
+    #urlbar[focused]:not([open]) > .urlbar-background { outline: 2px solid var(--sk-focus, var(--sk-accent)); }
+    #nav-bar :is(#back-button, #forward-button, #stop-button, #reload-button, #home-button, #PanelUI-menu-button, #skeu-toggle) {
+      box-sizing: border-box; width: 40px; height: 38px; padding: 0; margin-inline: 3px;
+      align-self: center; justify-content: center; align-items: center;
+      border: 1px solid var(--sk-border); border-radius: 19px; color: #103954;
+      background: var(--skeu-glass-button); box-shadow: var(--skeu-control-shadow);
+      > .toolbarbutton-icon { padding: 0; width: 20px; height: 20px; background: transparent; }
+      &[disabled] { opacity: .7; }
+    }
+    #back-button .toolbarbutton-icon { list-style-image: url("atras.svg"); }
+    #forward-button .toolbarbutton-icon { list-style-image: url("adelante.svg"); }
+    #reload-button .toolbarbutton-icon { list-style-image: url("recargar.svg"); }
+    #home-button .toolbarbutton-icon { list-style-image: url("inicio.svg"); }
+    #PanelUI-menu-button .toolbarbutton-icon { list-style-image: url("menu.svg"); }
+    #nav-bar #back-button {
+      width: 46px; height: 46px; border-radius: 50%; color: white; border-color: #004d97;
+      background: linear-gradient(#e4f7ff, #9ae0ff 10%, #208bff 43%, #0267e9 50%, #003ca1 74%, #006bda 87%, #6cddfe);
+    }
+    #nav-bar #PanelUI-menu-button { width: 42px; border-radius: 11px; }
+    #nav-bar #skeu-toggle {
+      width: 136px; height: 40px; border-radius: 12px; gap: 8px; flex: none;
+      display: flex; flex-direction: row; align-items: center; justify-content: center;
+      font: 700 14px/20px var(--sk-ui-family);
+      &[aria-expanded="true"] {
+        border-color: #00768a;
+        background: linear-gradient(#f4ffff, #c0ffff 10%, #72eef6 47%, #26ccdf 49%, #45e3ed 82%, #cfffff);
+      }
+      .toolbarbutton-icon { display: flex; width: 25px; height: 27px; list-style-image: url("libreta.png"); }
+      .toolbarbutton-text { display: block; flex: none; align-self: center; padding: 0; margin: 0; background: none; }
+    }
+    #nav-bar :is(#back-button, #forward-button, #stop-button, #reload-button, #home-button, #PanelUI-menu-button, #skeu-toggle):not([disabled]) {
+      &:hover { box-shadow: inset 0 0 0 2px #ffffffbe, var(--skeu-control-shadow); }
+      &:active, &[open="true"] { background: var(--sk-surface-pressed, linear-gradient(#83d2ef, #d6feff 52%, #7be5fc)); box-shadow: var(--sk-pressed-bevel, inset 0 2px 4px #17638885); }
+      &:focus-visible { outline: 2px solid var(--sk-focus, var(--sk-accent)); outline-offset: 1px; }
+    }
+    .tabbrowser-tab:not([selected], [visuallyselected], [multiselected], :hover) .tab-background { background: var(--sk-surface-inactive, transparent); }
+    &[skeu-vertical] #sidebar-container {
+      background: linear-gradient(#c7ecff, #c7ecffe6 20%, #c7ecff78 48%, transparent 66%) center bottom / 254px 254px no-repeat,
+        url("pradera.png") center bottom / 254px 254px no-repeat,
+        var(--sk-sidebar-fill, linear-gradient(#60bef5, #a1dfff 8.5%, #8ad6ff 26%, #c7ecff 58%));
+      border-inline-end: 1px solid var(--sk-border); color: var(--sk-ink); color-scheme: light;
+      --tab-selected-textcolor: var(--sk-ink);
+      --tab-selected-textcolor-inactive: var(--sk-ink);
+      .tabbrowser-tab .tab-content { color: var(--sk-ink); }
+      #tabbrowser-tabs[expanded] .tab-group-label {
+        padding-inline: 47px 5px; max-width: 100%; min-height: 32px; line-height: 32px;
+        text-align: start; font-weight: 700; color: var(--sk-ink);
+        background: url("desplegado.svg") 3px center / 12px auto no-repeat,
+          url("carpeta.svg") 23px center / 19px auto no-repeat;
+        outline-offset: -2px;
+      }
+      #tabbrowser-tabs[expanded] tab-group[collapsed] .tab-group-label {
+        background-image: url("plegado.svg"), url("carpeta.svg");
+      }
+      #tabbrowser-tabs[expanded] tab-group > .tabbrowser-tab:not([pinned]) { margin-inline-start: 14px; }
+      .tabbrowser-tab:is([selected], [visuallyselected]) .tab-label { color: var(--sk-ink) !important; }
+      .tabbrowser-tab:is([selected], [visuallyselected]) .tab-background {
+        border: 1px solid var(--sk-border); border-radius: 9px;
+        background: var(--sk-tab); box-shadow: var(--sk-bevel);
+      }
+      .tabbrowser-tab:is([selected], [visuallyselected]) .tab-label { font-weight: 700; }
+      #skeu-favorites .skeu-site { border-color: var(--sk-border); background: var(--skeu-glass-button); box-shadow: var(--skeu-control-shadow); }
+      #skeu-navigation :is(a, button):hover { background: var(--sk-surface-hover, #e3faff); }
+      #skeu-navigation :is(a, button):active { background: var(--sk-surface-pressed, #a7edff); box-shadow: var(--sk-pressed-bevel, inset 0 2px 3px #17638885); }
+    }
+    #appMenu-popup {
+      --menu-panel-width: 272px; --panel-background: #dff5ff;
+      --panel-color: #103954; --panel-border-color: var(--sk-border); --panel-border-radius: 16px;
+      --arrowpanel-background: #dff5ff; --arrowpanel-color: #103954;
+    }
+    #appMenu-mainView {
+      min-width: 272px; padding: 6px; color-scheme: light;
+      color: var(--sk-ink); background: var(--skeu-glass-button);
+      &:not([skeu-all-commands], [showing-fxa-menu-message], [showing-default-cta-menu-message]) {
+        box-sizing: border-box; width: max(272px, 19em);
+      }
+      .panel-subview-body {
+        padding: 7px 6px; border: 1px solid #388bc6ab; border-radius: 11px;
+        background: linear-gradient(white, #f5fcff 48%, #d7f3ff);
+      }
+      .subviewbutton {
+        min-height: 36px; border-radius: 8px; color: var(--sk-ink);
+        &:not([disabled]):is(:hover, :focus-visible) { background-color: #bfe8ff; }
+      }
+      .subviewbutton[aria-checked="true"] { font-weight: 700; }
+      .skeu-menu-item { display: flex; }
+      #skeu-menu-notebook { list-style-image: url("libreta.png"); }
+      #skeu-menu-sidebar { list-style-image: url("plegar.svg"); }
+      #appMenu-new-tab-button2 { list-style-image: url("nueva-pestana.svg"); }
+      #appMenu-new-window-button2 { list-style-image: url("nueva-ventana.svg"); }
+      #appMenu-history-button { list-style-image: url("historial.svg"); }
+      #appMenu-downloads-button { list-style-image: url("descargas.svg"); }
+      #appMenu-find-button2 { list-style-image: url("buscar.svg"); }
+      #appMenu-print-button2 { list-style-image: url("imprimir.svg"); }
+      #appMenu-settings-button { list-style-image: url("ajustes.svg"); }
+      :is(#appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-history-button,
+          #appMenu-downloads-button, #appMenu-find-button2, #appMenu-print-button2,
+          #appMenu-settings-button, #skeu-menu-notebook, #skeu-menu-sidebar) > .toolbarbutton-icon {
+        display: flex; width: 19px; height: 19px; margin-inline-end: 11px;
+      }
+      .skeu-menu-item[aria-checked="true"]::after {
+        content: ""; width: 17px; height: 17px; margin-inline-start: auto;
+        background: url("marca-visible.svg") center / contain no-repeat;
+      }
+      &:not([skeu-all-commands]) .panel-subview-body:has(> #skeu-menu-more) > :is(toolbarbutton, toolbaritem, toolbarseparator):not(
+        #appMenu-update-banner, #appMenu-menu-message, #appMenu-new-tab-button2, #appMenu-new-window-button2,
+        #appMenu-history-button, #appMenu-downloads-button, #appMenu-find-button2, #appMenu-print-button2,
+        #appMenu-settings-button, .skeu-menu-item) { display: none; }
+    }
+  }
+}
+
 #skeu-panel {
   display: flex; flex-direction: column; width: clamp(220px, 26vw, 352px);
   max-width: 45vw; min-height: 0; overflow: auto; order: 100;
