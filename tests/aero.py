@@ -279,25 +279,64 @@ def compare_regions(actual, reference, geom, expected, target, reference_name):
     return deltas
 
 
-def capture(b, pid, window_tool, directory, refs, theme, state):
-    geom = geometry(b)
-    size = tuple(geom["outer"])
-    controls = geom["controls"]
-    def visible(name):
-        return controls[name] and min(controls[name][2:]) > 0
-    if not (all(visible(name) for name in ('urlbar','PanelUI-menu-button','skeu-toggle'))
-            and any(visible(name) for name in ('identity-box','trust-icon-container'))):
-        raise RuntimeError(f"Missing visible native controls: {geom}")
-    stem = f"{theme}-{state}-{size[0]}"
-    target = directory / (stem + ".png")
-    pixels = [str(round(v*geom["dpr"])) for v in size]
-    win = json.loads(output(window_tool, str(pid), target, *pixels))
+def validate_window_image(img, geom):
+    expected = [v * geom["dpr"] for v in geom["outer"]]
+    native = [v * geom["display_scale"] for v in geom["window_points"]]
+    if any(abs(n - css) > 1 or abs(n - points) > 1
+           for n, css, points in zip(img.size, expected, native)):
+        raise ValueError(f"Window dimensions differ: PNG {img.size}, ESR {expected}, macOS {native}")
+    if img.mode != "RGBA":
+        raise ValueError("Window PNG has no verifiable alpha channel")
+    # A Stage Manager animation can fit the nominal rectangle while leaving
+    # transparent wedges. Inspect all four edges, excluding the rounded corners.
+    w, h = img.size
+    corner = round(24 * geom["dpr"])
+    edges = [(corner, 1, w-corner, 2), (corner, h-2, w-corner, h-1),
+             (1, corner, 2, h-corner), (w-2, corner, w-1, h-corner)]
+    alpha = img.getchannel("A")
+    if any(alpha.crop(edge).getextrema()[0] < 250 for edge in edges):
+        raise ValueError("Transparent edge in transformed or incomplete window")
+
+
+def capture(b, pid, window_tool, directory, refs, theme, state, size):
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        staged = Path(tmp) / "window.png"
+        for attempt in range(1, 6):
+            try:
+                subprocess.run([window_tool, str(pid), "--activate"], check=True, timeout=7)
+                if state == "menu":
+                    b.js("if (document.getElementById('appMenu-popup').state === 'closed') PanelUI.show()")
+                    b.wait("document.getElementById('appMenu-popup').state === 'open'")
+                geom = geometry(b)
+                visible = {name for name, rect in geom["controls"].items() if rect and min(rect[2:]) > 0}
+                if not ({"urlbar", "PanelUI-menu-button", "skeu-toggle"} <= visible
+                        and visible.intersection(("identity-box", "trust-icon-container"))):
+                    raise ValueError(f"Missing visible native controls: {visible}")
+                if tuple(geom["outer"]) != size:
+                    raise ValueError(f"Expected {size} CSS px, got {geom['outer']}")
+                pixels = [str(round(v * geom["dpr"])) for v in size]
+                win = json.loads(subprocess.check_output(
+                    [window_tool, str(pid), staged, *pixels], text=True, timeout=8, stderr=subprocess.PIPE))
+                geom["window_points"] = [win["width"], win["height"]]
+                geom["display_scale"] = win["scale"]
+                with Image.open(staged) as img:
+                    validate_window_image(img, geom)
+                    geom["png"] = list(img.size)
+                if not b.js("return Services.focus.activeWindow === window"):
+                    raise ValueError("ESR lost focus during capture")
+                if state == "menu" and b.js("return document.getElementById('appMenu-popup').state") != "open":
+                    raise ValueError("Menu lost focus during capture")
+                break
+            except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+                reason = getattr(error, "stderr", None) or str(error)
+                if attempt == 5:
+                    raise RuntimeError(f"{state}: five unsuccessful window captures: {reason}") from error
+                time.sleep(.25 * attempt)
+        geom["capture_attempts"] = attempt
+        stem = f"{theme}-{state}-{size[0]}"
+        target = directory / (stem + ".png")
+        staged.replace(target)
     with Image.open(target) as img:
-        geom["png"] = list(img.size)
-        geom["window_points"] = [win["width"], win["height"]]
-        geom["display_scale"] = win["scale"]
-        if any(abs(n - v*geom["dpr"]) > 1 for n, v in zip(img.size, size)):
-            raise ValueError(f"Unexpected backing scale: {img.size}, {geom}")
         if theme == "aero" and state != "menu":
             with Image.open(refs / f"{state}-{size[0]}.png") as ref:
                 if ref.size != size:
@@ -337,10 +376,13 @@ def check_candidate_sidebar(b):
     b.wait("gBrowser.currentURI.spec === " + json.dumps(ROUTE))
 
 
-def views(b, pid, helper, directory, refs, theme, candidate):
-    result = {}
+def views(b, pid, helper, directory, refs, theme, size, candidate, result, errors):
     def save(state):
-        result[state] = capture(b, pid, helper, directory, refs, theme, state)
+        try:
+            result[state] = capture(b, pid, helper, directory, refs, theme, state, size)
+        except Exception as error:
+            errors[state] = str(error)
+            print(f"Capture failed ({theme}, {state}): {error}", file=sys.stderr, flush=True)
     save("margin")
     if theme == "aero":
         b.js("document.getElementById('skeu-index').click()")
@@ -348,8 +390,6 @@ def views(b, pid, helper, directory, refs, theme, candidate):
         save("index")
         b.js("document.getElementById('skeu-page').click()")
         b.wait("document.getElementById('skeu-note').value === " + json.dumps(NOTE))
-        b.js("PanelUI.show()")
-        b.wait("document.getElementById('appMenu-popup').state === 'open'")
         save("menu")
         b.js("PanelUI.hide()")
         b.wait("document.getElementById('appMenu-popup').state === 'closed'")
@@ -371,19 +411,22 @@ def views(b, pid, helper, directory, refs, theme, candidate):
                 raise AssertionError("Changing the browser material modified the article's editorial styling")
         if candidate:
             check_candidate_sidebar(b)
-    return result
 
 
-def summarize(runs):
+def median_absolute_deviation(values):
+    center = statistics.median(values)
+    return statistics.median(abs(value - center) for value in values)
+
+
+def summarize(runs, statistic=statistics.median):
     result = {}
     for key in sorted({run["case"] for run in runs}):
         group = [run for run in runs if run["case"] == key]
         # Give each launch equal weight, including idle measurements.
-        result[key] = {
-            "startup_s": round(statistics.median(r["startup_s"] for r in group), 3),
-            **{metric: round(statistics.median(statistics.median(s[metric] for s in r["idle"])
-                                              for r in group), 2)
-               for metric in ["cpu_pct_one_core", "rss_mib"]}}
+        result[key] = {"startup_s": round(statistic([r["startup_s"] for r in group]), 3)}
+        for metric in ("cpu_pct_one_core", "rss_mib"):
+            per_launch = [statistics.median(s[metric] for s in r["idle"]) for r in group]
+            result[key][metric] = round(statistic(per_launch), 2)
     return result
 
 
@@ -393,15 +436,63 @@ def write_report(directory, report):
     temp.replace(directory / "report.json")
 
 
-def compare_baseline(directory, report, path):
-    previous = json.loads(path.read_text())
+def validate_reference(report, previous):
     if (previous["host"], previous["method"], previous["esr"]) != (report["host"], report["method"], report["esr"]):
         raise ValueError("Host, method, assets or ESR differ from baseline")
+    count = report["method"]["runs_per_case"]
+    expected = {(f"{theme}-{w}", n) for w, _ in SIZES for theme in ("aero", "metro") for n in range(1, count+1)}
+    runs = previous["runs"]
+    if len(runs) != len(expected) or {(r["case"], r["run"]) for r in runs} != expected:
+        raise ValueError("Incomplete or duplicate baseline launches")
+    if any(len(r["idle"]) != IDLE_SAMPLES for r in runs) or summarize(runs) != previous["medians"]:
+        raise ValueError("Invalid baseline samples or medians")
+
+
+def verify_reference_images(path, previous):
+    total = 0
+    for w, h in SIZES:
+        for theme in ("aero", "metro"):
+            states = ("margin", "index", "menu", "rail", "reading") if theme == "aero" else ("margin",)
+            for state in states:
+                geom = previous["views"][f"{theme}-{w}"][state]
+                with Image.open(path.parent / f"{theme}-{state}-{w}.png") as img:
+                    if geom["outer"] != [w, h] or list(img.size) != geom["png"]:
+                        raise ValueError(f"Inconsistent reference image for {theme}-{state}-{w}")
+                    validate_window_image(img, geom)
+                total += 1
+    return total
+
+
+DISPLAY_CONDITIONS = ("outer", "dpr", "dark", "reducedMotion", "forcedColors")
+
+
+def compare_performance(report, previous):
+    displays = {r["case"]: r["display"] for r in previous["runs"] if "display" in r}
+    for run in report["runs"]:
+        base = displays.get(run["case"]) or previous["views"][run["case"]]["margin"]
+        if any(run["display"][field] != base[field] for field in DISPLAY_CONDITIONS):
+            raise ValueError(f"Display conditions differ from baseline for {run['case']}")
+    report["baseline_medians"] = previous["medians"]
+    report["baseline_mad"] = summarize(previous["runs"], median_absolute_deviation)
+    for stat, field in (("medians", "delta_from_baseline"), ("mad", "delta_mad_from_baseline")):
+        absolute, relative = {}, {}
+        for case, metrics in report[stat].items():
+            absolute[case], relative[case] = {}, {}
+            for metric, value in metrics.items():
+                base = report["baseline_" + stat][case][metric]
+                delta = value - base
+                absolute[case][metric] = round(delta, 3)
+                relative[case][metric] = round(100 * delta / base, 2) if base else None
+        report[field], report[field + "_pct"] = absolute, relative
+    report["cold_prepare_delta_s"] = report["cold_prepare_s"] - previous["cold_prepare_s"]
+
+
+def compare_views(directory, report, path, previous):
     for case, states in report["views"].items():
         theme, width = case.split("-")
         for state, geom in states.items():
             base = previous["views"][case][state]
-            conditions = ("png", "dpr", "outer", "display_scale", "dark", "reducedMotion", "forcedColors")
+            conditions = (*DISPLAY_CONDITIONS, "png", "display_scale")
             if any(base[field] != geom[field] for field in conditions):
                 raise ValueError(f"Display conditions differ from baseline for {case}")
             stem = f"{theme}-{state}-{width}"
@@ -412,30 +503,58 @@ def compare_baseline(directory, report, path):
                     old.convert("RGB").resize(size, Image.Resampling.LANCZOS), geom,
                     {k: base[k] for k in ("sidebar", "toolbar", "notebook", "web")},
                     directory / (stem + "-vs-baseline.jpg"), "v0.2")
-    report["baseline_revision"] = previous["revision"]
-    report["delta_from_baseline"] = {
-        key: {metric: round(val - previous["medians"][key][metric], 3) for metric, val in metrics.items()}
-        for key, metrics in report["medians"].items()}
-    report["cold_prepare_delta_s"] = report["cold_prepare_s"] - previous["cold_prepare_s"]
+
+
+def run_case(app, profile, size, theme, run, helper, dest, refs, mode, candidate, report):
+    key = f"{theme}-{size[0]}"
+    measure = mode != "images"
+    take_images = mode != "measure" and run == 0
+    visual_phase = not measure
+    errors = {}
+    try:
+        with running(app, profile, size, theme, helper) as (b, pid, startup):
+            prepare_scene(b)
+            if measure:
+                samples = idle(pid)
+                geom = geometry(b)
+                report["runs"].append({
+                    "case": key, "run": run+1, "startup_s": round(startup, 3), "idle": samples,
+                    "display": {field: geom[field] for field in DISPLAY_CONDITIONS}})
+                report["medians"] = summarize(report["runs"])
+                report["mad"] = summarize(report["runs"], median_absolute_deviation)
+                write_report(dest, report)
+                print(f"{key} run {run+1}: {startup:.3f} s", flush=True)
+            if take_images:
+                visual_phase = True
+                result = report["views"].setdefault(key, {})
+                views(b, pid, helper, dest, refs, theme, size, candidate, result, errors)
+    except Exception as error:
+        if not visual_phase:
+            raise
+        errors["scene"] = str(error)
+        print(f"Visual scene failed ({key}): {error}", file=sys.stderr, flush=True)
+    if errors:
+        report["capture_errors"][key] = errors
+    if take_images:
+        write_report(dest, report)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT, help="Git checkout to package (default: this checkout)")
     parser.add_argument("--figma", type=Path, required=True, help="Unpacked YNO-187 frame PNGs, lake.png and fonts/")
-    parser.add_argument("--output", type=Path, required=True, help="New or empty evidence directory outside Git")
+    parser.add_argument("--output", type=Path, help="New or empty evidence directory outside Git")
     parser.add_argument("--runs", type=int, default=3, help="Independent warm launches per size and theme")
     parser.add_argument("--baseline", type=Path, help="Optional report.json from the same machine and scenario")
+    parser.add_argument("--mode", choices=("all", "measure", "images", "verify"), default="all",
+                        help="Measure and capture, measure only, capture only, or verify the saved baseline offline")
     args = parser.parse_args()
-    refs, dest, source = (path.resolve() for path in (args.figma, args.output, args.source))
-    if args.runs < 1 or any(dest.is_relative_to(repo) for repo in (ROOT, source)):
-        parser.error("Use at least one run and an output directory outside the repository")
-    if dest.exists() and any(dest.iterdir()):
-        parser.error("Choose an empty output directory to keep earlier measurements")
+    refs, source = args.figma.resolve(), args.source.resolve()
+    if args.runs < 1 or (args.mode == "verify" and not args.baseline):
+        parser.error("Use at least one run and supply --baseline for verification")
     assets = ["lake.png", "fonts/Lora.ttf", "fonts/DMSans.ttf"] + [
         f"{state}-{w}.png" for w, _ in SIZES for state in ("margin", "index", "rail", "reading")]
     hashes = {name: hashlib.sha256((refs / name).read_bytes()).hexdigest() for name in assets}
-    dest.mkdir(parents=True, exist_ok=True)
     report = {
         "revision": output("git", "-C", source, "rev-parse", "HEAD"),
         "runtime_changes": output("git", "-C", source, "status", "--porcelain", "--", "skeu", "tools", "upstream.json"),
@@ -449,39 +568,58 @@ def main():
                    "runs_per_case": args.runs, "url": ARTICLE, "reference_sha256": hashes,
                    "fixture_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                       for p in sorted(FIXTURES.iterdir()) if p.is_file()}},
-        "runs": [], "views": {},
+        "mode": args.mode, "runs": [], "views": {}, "capture_errors": {},
     }
+    if args.baseline:
+        previous = json.loads(args.baseline.read_text())
+        validate_reference(report, previous)
+        report["baseline_revision"] = previous["revision"]
+    if args.mode == "verify":
+        count = verify_reference_images(args.baseline, previous)
+        print(json.dumps({"verified_revision": previous["revision"], "launches": len(previous["runs"]),
+                          "images": count, "medians": previous["medians"],
+                          "mad": summarize(previous["runs"], median_absolute_deviation)}, indent=2))
+        return
+    if not args.output:
+        parser.error("--output is required for a new run")
+    dest = args.output.resolve()
+    if any(dest.is_relative_to(repo) for repo in (ROOT, source)) or (dest.exists() and any(dest.iterdir())):
+        parser.error("Choose a new or empty output directory outside the repository")
+    dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="skeu-aero-") as tmp:
         scratch = Path(tmp)
         helper = scratch / "capture-window"
         subprocess.run(["swiftc", FIXTURES / "capture-window.swift", "-o", helper], check=True)
-        app, report["cold_prepare_s"] = prepare(source, scratch)
-        print(f"Cold preparation {report['cold_prepare_s']:.3f} s", flush=True)
+        app, cold = prepare(source, scratch)
+        if args.mode != "images":
+            report["cold_prepare_s"] = cold
+            print(f"Cold preparation {cold:.3f} s", flush=True)
         template = scratch / "initialized"
         template.mkdir()
         with running(app, template, SIZES[0], "aero", helper):
             pass
         with travel_site(scratch, refs):
-            for run in range(args.runs):
+            for run in range(1 if args.mode == "images" else args.runs):
                 for size in SIZES:
                     for theme in (("aero", "metro") if run % 2 == 0 else ("metro", "aero")):
-                        key = f"{theme}-{size[0]}"
                         with tempfile.TemporaryDirectory(dir=scratch) as folder:
                             profile = Path(folder) / "profile"
                             shutil.copytree(template, profile, symlinks=True)
-                            with running(app, profile, size, theme, helper) as (b, pid, startup):
-                                prepare_scene(b)
-                                samples = idle(pid)
-                                if run == 0:
-                                    report["views"][key] = views(b, pid, helper, dest, refs, theme, bool(args.baseline))
-                        report["runs"].append({"case": key, "run": run+1, "startup_s": round(startup, 3), "idle": samples})
-                        report["medians"] = summarize(report["runs"])
-                        write_report(dest, report)
-                        print(f"{key} run {run+1}: {startup:.3f} s", flush=True)
+                            run_case(app, profile, size, theme, run, helper, dest, refs, args.mode,
+                                     bool(args.baseline), report)
     if args.baseline:
-        compare_baseline(dest, report, args.baseline)
-        write_report(dest, report)
+        if args.mode != "images":
+            compare_performance(report, previous)
+            write_report(dest, report)
+        if args.mode != "measure":
+            try:
+                compare_views(dest, report, args.baseline, previous)
+            except (OSError, ValueError, KeyError) as error:
+                report["capture_errors"]["comparison"] = str(error)
+    write_report(dest, report)
     print(dest / "report.json")
+    if report["capture_errors"]:
+        raise SystemExit("Incomplete visual evidence; retry --mode images in a fresh output directory.")
 
 
 if __name__ == "__main__":
